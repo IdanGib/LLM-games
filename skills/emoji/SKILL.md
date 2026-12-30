@@ -1,6 +1,6 @@
 ---
 name: emoji
-description: Runs Emoji Duel, a quick guessing game in which the AI and the player take turns describing a movie, series, song title or saying with emojis only. Use when the player types /emoji or asks to play an emoji guessing game.
+description: Runs Emoji Duel, a quick guessing game in which the AI and the player take turns describing a movie, series, song title or saying with emojis only. Use when the player starts Emoji Duel or asks to play an emoji guessing game.
 metadata:
   title: Emoji Duel
   tagline: Guess the movie from the emojis, then send your own and try to stump the AI.
@@ -43,3 +43,5 @@ After each round, start the next one in the same message.
 ## End
 
 After round 5, announce the winner in one line. On a tie, play one more round with your puzzle, and a right answer wins it for the player. Then write a result to share: the best emojis of the game, without the answer, and the final score. Offer a rematch.
+
+If the player wants to stop early, stop at once: give the score so far and the result to share, with no pressure to go on.

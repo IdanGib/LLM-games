@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the games, refresh the game lists and build the Claude package.
+"""Check the games, refresh the game lists and build the files in downloads/.
 
-  python3 tools/build.py           update the lists and write dist/
+  python3 tools/build.py           update the lists and the downloads
   python3 tools/build.py --check   only check that everything is valid and up to date
 """
-import json
+import io
 import pathlib
 import re
 import sys
@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-DIST = ROOT / "dist"
+DOWNLOADS = ROOT / "downloads"
 MARK = re.compile(r"(<!-- GAMES:START[^\n]*-->\n).*?(<!-- GAMES:END -->)", re.S)
 
 
@@ -37,15 +37,39 @@ def read_skill(folder):
         problems.append("a game needs metadata: title and tagline")
     if problems:
         raise SystemExit("%s: %s" % (folder.name, "; ".join(problems)))
+    fields["body"] = text[match.end():].strip() + "\n"
     return fields
 
 
-def write_zip(path, files):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for file, inside in files:
-            archive.write(file, inside)
-    print("built", path.relative_to(ROOT))
+def claude_plugin():
+    """The whole plugin, for Claude's Upload plugin."""
+    files = [ROOT / ".claude-plugin" / "plugin.json"]
+    files += [p for p in sorted(SKILLS.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+    return {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
+
+
+def chatgpt_skill(games):
+    """All games in one skill, for apps that take one skill per upload."""
+    text = (ROOT / "tools" / "chatgpt-skill.md").read_text(encoding="utf-8")
+    text = text.replace("{titles}", ", ".join(g["title"] for g in games[:-1]) + " and " + games[-1]["title"])
+    text = text.replace("{menu}", "".join(
+        "%d. **%s**: %s\n" % (i, g["title"], g["tagline"]) for i, g in enumerate(games, 1)))
+    text = text.replace("{files}", "".join(
+        "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
+    files = {"games/SKILL.md": text}
+    files.update(("games/games/%s.md" % g["name"], g["body"]) for g in games)
+    return {name: content.encode("utf-8") for name, content in files.items()}
+
+
+def make_zip(files):
+    """The same files always give the same bytes, so git shows only real changes."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        for name, content in files.items():
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, content)
+    return out.getvalue()
 
 
 def main():
@@ -63,13 +87,15 @@ def main():
             if check:
                 raise SystemExit("%s is out of date: run python3 tools/build.py" % path.name)
             path.write_text(new, encoding="utf-8")
-    print("%d games are valid" % len(games))
-    if check:
-        return
-    version = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
-    files = [p for p in sorted(SKILLS.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
-    write_zip(DIST / "claude" / ("llm-games-%s.zip" % version),
-              [(p, p.relative_to(ROOT)) for p in [ROOT / ".claude-plugin" / "plugin.json"] + files])
+    for name, files in (("claude-plugin.zip", claude_plugin()), ("chatgpt-skill.zip", chatgpt_skill(games))):
+        path, new = DOWNLOADS / name, make_zip(files)
+        if not path.exists() or path.read_bytes() != new:
+            if check:
+                raise SystemExit("downloads/%s is out of date: run python3 tools/build.py" % name)
+            DOWNLOADS.mkdir(exist_ok=True)
+            path.write_bytes(new)
+            print("built downloads/" + name)
+    print("%d games are valid and up to date" % len(games))
 
 
 if __name__ == "__main__":

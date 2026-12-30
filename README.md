@@ -1,6 +1,6 @@
 # LLM Games
 
-Games you play by chatting with an AI. Install once, type `/games`, and pick one.
+Games you play by chatting with an AI. Install once, open the games menu, and pick one.
 
 <!-- GAMES:START (written by tools/build.py) -->
 | Game | Start it | What it is |
@@ -17,19 +17,16 @@ You can play in any language the AI speaks, Hebrew included.
 | Platform | Status |
 | --- | --- |
 | Claude (web, desktop, Claude Code) | Ready: [install guide](docs/install-claude.md) |
-| ChatGPT, Gemini and others | Planned |
+| ChatGPT (web, desktop) and Codex | Ready: [install guide](docs/install-chatgpt.md) |
+| Gemini and others | Planned |
 
-In Claude Code, it's one line:
-
-```
-/plugin install llm-games --marketplace IdanGib/LLM-games
-```
+You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Codex.
 
 ## Add a game
 
 1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Copy `skills/mindreader/SKILL.md` as a starting point.
 2. Fill in `name`, `description`, and `title` and `tagline` under `metadata`. The menu is made from these.
-3. Run `python3 tools/build.py`. It checks the game and updates `/games` and this page.
+3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads.
 4. Raise `version` in `.claude-plugin/plugin.json`, so that installed copies update.
 
 What makes a game work in a chat:
@@ -43,7 +40,8 @@ What makes a game work in a chat:
 
 ```
 .claude-plugin/   Claude plugin and marketplace files
-skills/           the games, plus the /games menu
-tools/build.py    checks the games, updates the lists, builds the Claude zip
+skills/           the games, plus the menu
+downloads/        ready-made files to upload, written by tools/build.py
+tools/            the build script and the text of the ChatGPT skill
 docs/             install guides
 ```

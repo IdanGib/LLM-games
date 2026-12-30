@@ -5,7 +5,7 @@ description: Shows the menu of installed chat games and starts the one the playe
 
 # Games menu
 
-Show this list, translated into the player's language. Keep each game's command as it is.
+Show this list, translated into the player's language. Write each command the way this app starts a skill: `/name` in Claude and Gemini, `@name` in ChatGPT, `$name` in Codex.
 
 <!-- GAMES:START (written by tools/build.py) -->
 1. **Alibi** `/alibi`: You are the suspect. Survive 8 questions without contradicting yourself.

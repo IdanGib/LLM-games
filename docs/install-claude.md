@@ -14,7 +14,7 @@ On a Team or Enterprise plan, an owner may have to allow plugins first.
 
 ### Without GitHub
 
-Run `python3 tools/build.py`, then choose **Add**, **Upload plugin**, and select the zip from `dist/claude/`.
+Download [claude-plugin.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/claude-plugin.zip). Then choose **Add**, **Upload plugin**, and select the file.
 
 ## Claude Code
 
@@ -34,6 +34,10 @@ claude plugin install llm-games@idangib
 Start a new session and type `/games`. If another plugin already uses a name such as `/emoji`, use the full one: `/llm-games:emoji`.
 
 ## Update
+
+In the Claude app, open the Plugins page and select **Check for updates** for the marketplace, or turn on **Sync automatically**.
+
+In Claude Code:
 
 ```
 claude plugin marketplace update idangib

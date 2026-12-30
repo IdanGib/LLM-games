@@ -1,6 +1,6 @@
 ---
 name: mindreader
-description: Runs Mind Reader, a twenty-questions game in which the player thinks of anything and the AI, as a dramatic fortune teller, tries to guess it. Use when the player types /mindreader or asks to play twenty questions or a guessing game.
+description: Runs Mind Reader, a twenty-questions game in which the player thinks of anything and the AI, as a dramatic fortune teller, tries to guess it. Use when the player starts Mind Reader or asks to play twenty questions or a guessing game.
 metadata:
   title: Mind Reader
   tagline: Think of anything. The AI has 20 yes-or-no questions to guess it.
@@ -34,4 +34,4 @@ A guess ("Is it a penguin?") counts as a question. Guess early when you are fair
 - **You guess it:** celebrate far too much, and say which answer gave it away.
 - **20 questions used:** ask what it was. Then admit defeat in style. If one of their answers pointed you the wrong way, quote it and complain about it like a bad loser.
 
-Finish with the score, such as "Mind Reader 1, You 0", keep it across rounds, and offer another round.
+Finish with the score, such as "Mind Reader 1, You 0", keep it across rounds, and offer another round. If the player wants to stop early, give the score and stop at once.

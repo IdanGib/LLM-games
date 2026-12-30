@@ -1,6 +1,6 @@
 ---
 name: alibi
-description: Runs Alibi, a funny interrogation game in which the player is the suspect and the AI is a detective who hunts for contradictions in their story. Use when the player types /alibi or asks to play the alibi, detective or interrogation game.
+description: Runs Alibi, a funny interrogation game in which the player is the suspect and the AI is a detective who hunts for contradictions in their story. Use when the player starts Alibi or asks to play the alibi, detective or interrogation game.
 metadata:
   title: Alibi
   tagline: You are the suspect. Survive 8 questions without contradicting yourself.
