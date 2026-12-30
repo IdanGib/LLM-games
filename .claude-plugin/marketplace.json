@@ -1,0 +1,12 @@
+{
+  "name": "idangib",
+  "description": "Games you play by chatting with the AI",
+  "owner": { "name": "IdanGib" },
+  "plugins": [
+    {
+      "name": "llm-games",
+      "source": "./",
+      "description": "Games you play by chatting with the AI: /games, /chess, /alibi, /mindreader"
+    }
+  ]
+}

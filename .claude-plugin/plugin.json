@@ -1,0 +1,7 @@
+{
+  "name": "llm-games",
+  "version": "0.1.0",
+  "description": "Games you play by chatting with the AI. Type /games to see the list, or start one directly, such as /chess.",
+  "author": { "name": "IdanGib", "url": "https://github.com/IdanGib" },
+  "keywords": ["games", "chess", "fun"]
+}
