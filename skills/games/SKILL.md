@@ -9,7 +9,7 @@ Show this list, translated into the player's language. Keep each game's command 
 
 <!-- GAMES:START (written by tools/build.py) -->
 1. **Alibi** `/alibi`: You are the suspect. Survive 8 questions without contradicting yourself.
-2. **Chess** `/chess`: Play a full game against the AI. Easy, medium or hard.
+2. **Emoji Duel** `/emoji`: Guess the movie from the emojis, then send your own and try to stump the AI.
 3. **Mind Reader** `/mindreader`: Think of anything. The AI has 20 yes-or-no questions to guess it.
 <!-- GAMES:END -->
 

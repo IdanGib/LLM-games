@@ -8,7 +8,7 @@
 4. Find **llm-games** in the list and add it.
 5. Start a new chat and type `/games`.
 
-Chess runs a small script, so **Code execution and file creation** must be on, under Settings, Capabilities. The other games don't need it.
+On a personal plan, **Code execution and file creation** must be on, under Settings, Capabilities. Claude needs it for any skill.
 
 On a Team or Enterprise plan, an owner may have to allow plugins first.
 
@@ -31,9 +31,7 @@ claude plugin marketplace add IdanGib/LLM-games
 claude plugin install llm-games@idangib
 ```
 
-Start a new session and type `/games`. If another plugin already uses a name such as `/chess`, use the full one: `/llm-games:chess`.
-
-Chess needs Python 3. The first time it runs, Claude Code asks for permission. Choose the option that doesn't ask again, or it will ask on every move.
+Start a new session and type `/games`. If another plugin already uses a name such as `/emoji`, use the full one: `/llm-games:emoji`.
 
 ## Update
 

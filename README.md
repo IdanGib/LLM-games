@@ -6,7 +6,7 @@ Games you play by chatting with an AI. Install once, type `/games`, and pick one
 | Game | Start it | What it is |
 | --- | --- | --- |
 | Alibi | `/alibi` | You are the suspect. Survive 8 questions without contradicting yourself. |
-| Chess | `/chess` | Play a full game against the AI. Easy, medium or hard. |
+| Emoji Duel | `/emoji` | Guess the movie from the emojis, then send your own and try to stump the AI. |
 | Mind Reader | `/mindreader` | Think of anything. The AI has 20 yes-or-no questions to guess it. |
 <!-- GAMES:END -->
 
@@ -34,8 +34,8 @@ In Claude Code, it's one line:
 
 What makes a game work in a chat:
 
-- **No secrets in the AI's head.** It doesn't remember a word it "thought of". Let the player keep the secret, or keep it in a script.
-- **Exact rules belong in a script.** Chess has one, so the AI can't make an illegal move or lose track of the board.
+- **Short messages, no board.** Each turn should fit on a phone screen and be answerable in one line.
+- **No secrets that only the AI knows.** It doesn't remember a word it "thought of". Let the player keep the secret, or put enough in the chat to check the answer.
 - **Show the state every turn**, such as `Question 3/8`, so it survives a long chat.
 - **Give the AI a reason to beat the player.** Otherwise it lets them win.
 
@@ -45,6 +45,5 @@ What makes a game work in a chat:
 .claude-plugin/   Claude plugin and marketplace files
 skills/           the games, plus the /games menu
 tools/build.py    checks the games, updates the lists, builds the Claude zip
-tests/            chess rules tests: python3 -m unittest discover tests
 docs/             install guides
 ```

@@ -6,7 +6,7 @@
     {
       "name": "llm-games",
       "source": "./",
-      "description": "Games you play by chatting with the AI: /games, /chess, /alibi, /mindreader"
+      "description": "Games you play by chatting with the AI: /games, /alibi, /emoji, /mindreader"
     }
   ]
 }
