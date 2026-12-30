@@ -1,6 +1,8 @@
 # LLM Games
 
-Games you play by chatting with an AI. Install once, open the games menu, and pick one.
+Small, silly games you play by chatting with an AI. Install once, open the games menu, and pick one.
+
+**[See the games and play a round](https://idangib.github.io/LLM-games/)**
 
 <!-- GAMES:START (written by tools/build.py) -->
 | Game | Start it | What it is |
@@ -25,9 +27,10 @@ You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Co
 ## Add a game
 
 1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Copy `skills/mindreader/SKILL.md` as a starting point.
-2. Fill in `name`, `description`, and `title` and `tagline` under `metadata`. The menu is made from these.
+2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. Free colors: `pink` and `blue`.
+   For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads.
-4. Raise `version` in `.claude-plugin/plugin.json`, so that installed copies update.
+4. Open a pull request. The maintainer raises `version` in `.claude-plugin/plugin.json`, so that installed copies update.
 
 What makes a game work in a chat:
 
@@ -43,5 +46,9 @@ What makes a game work in a chat:
 skills/           the games, plus the menu
 downloads/        ready-made files to upload, written by tools/build.py
 tools/            the build script and the text of the ChatGPT skill
-docs/             install guides
+docs/             the website and the install guides
 ```
+
+## License
+
+[MIT](LICENSE). The fonts on the website are under the SIL Open Font License. LLM Games isn't affiliated with any AI company.

@@ -4,6 +4,7 @@
   python3 tools/build.py           update the lists and the downloads
   python3 tools/build.py --check   only check that everything is valid and up to date
 """
+import html
 import io
 import pathlib
 import re
@@ -13,6 +14,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 DOWNLOADS = ROOT / "downloads"
+COLORS = ("yellow", "red", "purple", "pink", "blue")
 MARK = re.compile(r"(<!-- GAMES:START[^\n]*-->\n).*?(<!-- GAMES:END -->)", re.S)
 
 
@@ -35,10 +37,21 @@ def read_skill(folder):
         problems.append("description and tagline can't contain ': '")
     if folder.name != "games" and not (fields.get("title") and fields.get("tagline")):
         problems.append("a game needs metadata: title and tagline")
+    if fields.setdefault("color", "pink") not in COLORS:
+        problems.append("color must be one of " + ", ".join(COLORS))
     if problems:
         raise SystemExit("%s: %s" % (folder.name, "; ".join(problems)))
     fields["body"] = text[match.end():].strip() + "\n"
     return fields
+
+
+def sticker(game):
+    """One game on the website. The picture is docs/site/<game>.webp, or the mascot."""
+    art = game["name"] if (ROOT / "docs" / "site" / (game["name"] + ".webp")).exists() else "mascot"
+    return (
+        '    <article class="lg-sticker" style="--game:var(--%s)"><img class="lg-sticker__art" src="site/%s.webp" alt="" loading="lazy">'
+        '<h3 class="lg-sticker__name">%s</h3><p class="lg-sticker__text">%s</p><code class="lg-sticker__command">%s</code></article>\n'
+        % (game["color"], art, html.escape(game["title"]), html.escape(game["tagline"]), game["name"]))
 
 
 def claude_plugin():
@@ -80,7 +93,9 @@ def main():
                    for i, g in enumerate(games, 1))
     table = "| Game | Start it | What it is |\n| --- | --- | --- |\n" + "".join(
         "| %s | `/%s` | %s |\n" % (g["title"], g["name"], g["tagline"]) for g in games)
-    for path, content in ((SKILLS / "games" / "SKILL.md", menu), (ROOT / "README.md", table)):
+    for path, content in (
+            (SKILLS / "games" / "SKILL.md", menu), (ROOT / "README.md", table),
+            (ROOT / "docs" / "index.html", "".join(map(sticker, games)))):
         old = path.read_text(encoding="utf-8")
         new = MARK.sub(lambda m: m[1] + content + m[2], old)
         if new != old:

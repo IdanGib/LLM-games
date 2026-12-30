@@ -4,6 +4,7 @@ description: Runs Emoji Duel, a quick guessing game in which the AI and the play
 metadata:
   title: Emoji Duel
   tagline: Guess the movie from the emojis, then send your own and try to stump the AI.
+  color: red
 ---
 
 # Emoji Duel

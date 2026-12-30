@@ -4,6 +4,7 @@ description: Runs Alibi, a funny interrogation game in which the player is the s
 metadata:
   title: Alibi
   tagline: You are the suspect. Survive 8 questions without contradicting yourself.
+  color: yellow
 ---
 
 # Alibi

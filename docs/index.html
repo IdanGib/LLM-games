@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Games: games you play inside your AI chat</title>
+<meta name="description" content="Small, silly games you play by chatting with an AI. Install them in Claude, ChatGPT or Codex, or add your own.">
+<meta property="og:title" content="Your chat is a game console">
+<meta property="og:description" content="Small, silly games you play by chatting with an AI. Play them, or add your own.">
+<meta property="og:image" content="https://idangib.github.io/LLM-games/site/share.png">
+<meta property="og:url" content="https://idangib.github.io/LLM-games/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/fonts/BagelFatOne-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="site/mascot.webp" width="720" height="641" alt="">LLM Games</a>
+  <nav aria-label="Main"><a href="#games">Games</a><a href="#install">Install</a><a href="#add">Add a game</a><a href="https://github.com/IdanGib/LLM-games">GitHub</a></nav>
+</header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Your chat is a game console</h1>
+    <p class="lead">Small, silly games you play by chatting with an AI. Install them once, then start one with a single word.</p>
+    <div class="buttons"><a class="lg-button lg-button--main" href="#install">Get the games</a><a class="lg-button" href="#add">Add your game</a></div>
+  </div>
+  <div class="stage">
+    <img class="m" src="site/mascot.webp" width="720" height="641" alt="">
+    <div class="demo">
+      <div class="lg-chat" id="chat" role="log" aria-label="Emoji Duel demo" tabindex="0"></div>
+      <form id="demo"><input id="guess" autocomplete="off" autocapitalize="off" enterkeyhint="send" aria-label="Your guess" placeholder="Type your guess"><button class="lg-button lg-button--main">Send</button></form>
+    </div>
+    <img class="c" src="site/mindreader.webp" width="554" height="720" alt="">
+    <img class="d" src="site/alibi.webp" width="493" height="720" alt="">
+  </div>
+</div>
+
+<section id="games" class="wrap">
+  <div class="head"><h2>Pick a fight with an AI</h2><p class="lead">Every game fits in short messages, so it works on your phone. Play in any language the AI speaks.</p></div>
+  <div class="games">
+<!-- GAMES:START (written by tools/build.py) -->
+    <article class="lg-sticker" style="--game:var(--yellow)"><img class="lg-sticker__art" src="site/alibi.webp" alt="" loading="lazy"><h3 class="lg-sticker__name">Alibi</h3><p class="lg-sticker__text">You are the suspect. Survive 8 questions without contradicting yourself.</p><code class="lg-sticker__command">alibi</code></article>
+    <article class="lg-sticker" style="--game:var(--red)"><img class="lg-sticker__art" src="site/emoji.webp" alt="" loading="lazy"><h3 class="lg-sticker__name">Emoji Duel</h3><p class="lg-sticker__text">Guess the movie from the emojis, then send your own and try to stump the AI.</p><code class="lg-sticker__command">emoji</code></article>
+    <article class="lg-sticker" style="--game:var(--purple)"><img class="lg-sticker__art" src="site/mindreader.webp" alt="" loading="lazy"><h3 class="lg-sticker__name">Mind Reader</h3><p class="lg-sticker__text">Think of anything. The AI has 20 yes-or-no questions to guess it.</p><code class="lg-sticker__command">mindreader</code></article>
+<!-- GAMES:END -->
+    <a class="lg-sticker" style="--game:var(--pink)" href="#add"><img class="lg-sticker__art" src="site/mascot.webp" width="720" height="641" alt="" loading="lazy"><h3 class="lg-sticker__name">Your game</h3><p class="lg-sticker__text">One text file with your rules. Your character goes here.</p><span class="lg-sticker__command">you decide</span></a>
+  </div>
+</section>
+
+<section id="install" class="wrap split">
+  <div><h2>Get the games</h2><p class="lead">Free and open source. Pick the app you chat in.</p></div>
+  <div>
+    <div class="lg-tabs" role="tablist" aria-label="Your chat app">
+      <button class="lg-tab" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">Claude</button>
+      <button class="lg-tab" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
+      <button class="lg-tab" role="tab" id="tab-codex" aria-controls="codex" aria-selected="false" tabindex="-1">Codex</button>
+    </div>
+    <div class="lg-panel" role="tabpanel" id="claude" aria-labelledby="tab-claude">
+      <ol><li>Open <a href="https://claude.ai/plugins">claude.ai/plugins</a> and choose Add, then Add marketplace.</li><li>Enter <span class="inline">IdanGib/LLM-games</span> and add llm-games.</li><li>Start a new chat and type <span class="inline">/games</span></li></ol>
+      <p>In Claude Code, one line does it:</p>
+      <div class="lg-command"><code>/plugin install llm-games --marketplace IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
+      <p><a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-claude.md">Full Claude guide</a></p>
+    </div>
+    <div class="lg-panel" role="tabpanel" id="chatgpt" aria-labelledby="tab-chatgpt" hidden>
+      <ol><li><a href="https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip">Download the games file</a>. Don't unzip it.</li><li>In ChatGPT, open Plugins, then Skills. Choose Add and upload the file.</li><li>Start a new chat, type <span class="inline">@</span> and pick games.</li></ol>
+      <p>No Skills tab? Your account may not have it yet. The <a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-chatgpt.md">full ChatGPT guide</a> shows the desktop app way.</p>
+    </div>
+    <div class="lg-panel" role="tabpanel" id="codex" aria-labelledby="tab-codex" hidden>
+      <ol><li>Run these two commands in a terminal.</li><li>Start a new session and type <span class="inline">$games</span></li></ol>
+      <div class="lg-command"><code>codex plugin marketplace add IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
+      <div class="lg-command"><code>codex plugin add llm-games@idangib</code><button class="lg-copy" type="button">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="add" class="wrap split">
+  <div>
+    <h2>One game is one text file</h2>
+    <p class="lead">If you can explain the rules to a friend, you can make a game. The AI does the rest.</p>
+    <ol class="steps">
+      <li><strong>Fork the repo</strong>Copy the Mind Reader folder and give it your game's name.</li>
+      <li><strong>Write the rules</strong>Say how it starts, what happens each turn and how it ends.</li>
+      <li><strong>Play it</strong>Try it in your own chat until it makes you laugh.</li>
+      <li><strong>Open a pull request</strong>Your game joins the menu for everyone.</li>
+    </ol>
+    <div class="buttons"><a class="lg-button lg-button--main" href="https://github.com/IdanGib/LLM-games/fork">Fork the repo</a><a class="lg-button" href="https://github.com/IdanGib/LLM-games#add-a-game">Read the guide</a></div>
+  </div>
+  <pre class="file" aria-label="Example game file"><b>skills/pirate-court/SKILL.md</b>
+
+---
+name: pirate-court
+description: Runs Pirate Court. Use when the player wants to be judged by pirates.
+metadata:
+  title: Pirate Court
+  tagline: Defend yourself. The judge is a parrot.
+  color: blue
+---
+
+# Pirate Court
+
+You are a parrot and a very strict judge.
+Accuse the player of a ridiculous sea crime.
+
+Each turn, ask one question and end with
+`Plank: X/3`.
+
+Three bad answers and they walk the plank.</pre>
+</section>
+</main>
+
+<footer><div class="wrap"><span>LLM Games is open source under the MIT license. It isn't affiliated with any AI company.</span><nav aria-label="Project"><a href="https://github.com/IdanGib/LLM-games">GitHub</a><a href="https://github.com/IdanGib/LLM-games/issues">Report a problem</a><a href="https://github.com/sponsors/IdanGib">Sponsor</a></nav></div></footer>
+<script src="site/site.js"></script>
+</body>
+</html>

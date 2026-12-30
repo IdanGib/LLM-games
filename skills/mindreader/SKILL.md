@@ -4,6 +4,7 @@ description: Runs Mind Reader, a twenty-questions game in which the player think
 metadata:
   title: Mind Reader
   tagline: Think of anything. The AI has 20 yes-or-no questions to guess it.
+  color: purple
 ---
 
 # Mind Reader
