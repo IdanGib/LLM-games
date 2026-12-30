@@ -2,7 +2,7 @@
 
 Small, silly games you play by chatting with an AI. Install once, open the games menu, and pick one.
 
-**[See the games and play a round](https://idangib.github.io/LLM-games/)**
+**[See the games](https://idangib.github.io/LLM-games/)**
 
 <!-- GAMES:START (written by tools/build.py) -->
 | Game | Start it | What it is |
