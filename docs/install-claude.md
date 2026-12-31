@@ -7,14 +7,20 @@ One install gives you every game and its sound.
 1. Open [claude.ai/plugins](https://claude.ai/plugins).
 2. Select **Add**, then **Add marketplace**, then **Add from a repository**.
 3. Enter `IdanGib/LLM-games`.
-4. Find **llm-games** in the list and add it.
+4. Find **llm-games** in the list and add it too. The marketplace alone brings no games.
 5. Start a new chat and type `/games`.
 
 On a personal plan, **Code execution and file creation** must be on, under Settings, Capabilities. Claude needs it for any skill.
 
 On a Team or Enterprise plan, an owner may have to allow plugins first.
 
-### Without GitHub
+### No `/games` in the chat?
+
+- Look for **llm-games** under **Your plugins**. If it isn't there, do step 4.
+- Start a new chat. A chat that was already open doesn't get new games.
+- If the marketplace shows an error or an empty list, upload the file below instead.
+
+### Upload a file instead
 
 Download [claude-plugin.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/claude-plugin.zip). Then choose **Add**, **Upload plugin**, and select the file.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check the games, refresh the game lists and build the files in downloads/.
+"""Check the games, refresh the game lists and build plugins/ and downloads/.
 
-  python3 tools/build.py           update the lists and the downloads
+  python3 tools/build.py           update the lists, the plugins and the downloads
   python3 tools/build.py --check   only check that everything is valid and up to date
 """
 import html
@@ -9,6 +9,7 @@ import io
 import json
 import pathlib
 import re
+import shutil
 import sys
 import zipfile
 
@@ -16,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 SOUND = ROOT / "sound"
 DOWNLOADS = ROOT / "downloads"
+PLUGINS = ROOT / "plugins"
 NOT_GAMES = ("games", "create-game")  # the menu, and the skill that helps people write games
 COLORS = ("yellow", "red", "purple", "pink", "blue")
 MARK = re.compile(r"(<!-- GAMES:START[^\n]*-->\n).*?(<!-- GAMES:END -->)", re.S)
@@ -76,20 +78,41 @@ def sticker(game):
         % (game["color"], art, html.escape(game["title"]), html.escape(game["tagline"]), game["name"]))
 
 
-def codex_plugin():
-    """Codex and the ChatGPT desktop app: the same plugin, with paths written their way."""
-    manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    manifest.update(skills="./skills/", mcpServers="./.codex-plugin/mcp.json")
-    sound = {"mcpServers": {"sound": {"command": "node", "args": ["sound/server.js"], "cwd": "."}}}
-    return {name: json.dumps(content, indent=2, ensure_ascii=False) + "\n"
-            for name, content in (("plugin.json", manifest), ("mcp.json", sound))}
+def as_json(content):
+    return (json.dumps(content, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def claude_plugin():
-    """The whole plugin, for Claude's Upload plugin."""
-    files = [ROOT / ".claude-plugin" / "plugin.json", ROOT / ".mcp.json"]
-    files += [p for top in (SKILLS, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
-    return {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
+def plugin(app):
+    """All games and their sound for one app. Each app gets a folder of its own, with nothing in it but the plugin:
+    claude.ai refuses a plugin that also holds another app's plugin.json."""
+    manifest = json.loads((ROOT / "tools" / "plugin.json").read_text(encoding="utf-8"))
+    if app == "claude":
+        files = {".claude-plugin/plugin.json": as_json(manifest),
+                 ".mcp.json": as_json({"mcpServers": {"sound": {"command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/sound/server.js"]}}})}
+    else:
+        manifest.update(skills="./skills/", mcpServers="./.codex-plugin/mcp.json")
+        files = {".codex-plugin/plugin.json": as_json(manifest),
+                 ".codex-plugin/mcp.json": as_json({"mcpServers": {"sound": {"command": "node", "args": ["sound/server.js"], "cwd": "."}}})}
+    paths = [ROOT / "LICENSE", ROOT / "tools" / "plugin-readme.md"]
+    paths += [p for top in (SKILLS, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
+    files.update((p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in paths)
+    files["README.md"] = files.pop("tools/plugin-readme.md")
+    return files
+
+
+def write_plugin(app, files, check):
+    folder = PLUGINS / app
+    old = {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()} if folder.exists() else {}
+    if old == files:
+        return
+    if check:
+        raise SystemExit("plugins/%s is out of date: run python3 tools/build.py" % app)
+    if folder.exists():
+        shutil.rmtree(folder)
+    for name, content in files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(content)
+    print("built plugins/" + app)
 
 
 def chatgpt_skill(games, create):
@@ -135,14 +158,9 @@ def main():
             if check:
                 raise SystemExit("%s is out of date: run python3 tools/build.py" % path.name)
             path.write_text(new, encoding="utf-8")
-    for name, content in codex_plugin().items():
-        path = ROOT / ".codex-plugin" / name
-        if not path.exists() or path.read_text(encoding="utf-8") != content:
-            if check:
-                raise SystemExit(".codex-plugin/%s is out of date: run python3 tools/build.py" % name)
-            path.parent.mkdir(exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-    for name, files in (("claude-plugin.zip", claude_plugin()), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
+    for app in ("claude", "codex"):
+        write_plugin(app, plugin(app), check)
+    for name, files in (("claude-plugin.zip", plugin("claude")), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
         path, new = DOWNLOADS / name, make_zip(files)
         if not path.exists() or path.read_bytes() != new:
             if check:

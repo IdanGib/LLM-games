@@ -1,0 +1,7 @@
+{
+  "music": { "loop": true, "intro": "lamp" },
+  "lamp": { "hidden": true },
+  "contradiction": { "pause": 4.6 },
+  "arrested": { "end": true },
+  "free": { "end": true }
+}

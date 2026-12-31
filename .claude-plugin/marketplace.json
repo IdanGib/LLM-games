@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "llm-games",
-      "source": "./",
+      "source": "./plugins/claude",
       "description": "Games you play by chatting with the AI: /games, /alibi, /emoji, /mindreader, /used-car, and /create-game to make your own"
     }
   ]

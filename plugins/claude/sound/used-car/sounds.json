@@ -1,0 +1,7 @@
+{
+  "music": { "loop": true, "volume": 0.4 },
+  "drop": {},
+  "raise": {},
+  "deal": { "end": true },
+  "nodeal": { "end": true }
+}

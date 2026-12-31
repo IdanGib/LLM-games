@@ -1,0 +1,6 @@
+{
+  "music": { "loop": true },
+  "guess": {},
+  "gotit": { "end": true },
+  "stumped": { "end": true }
+}
