@@ -21,7 +21,7 @@ On a work or school plan, an admin may have to allow skill uploads.
 2. In the **Add** (or **Create**) menu, choose **Add marketplace**.
 3. Enter `IdanGib/LLM-games` as the source and leave the other fields empty.
 4. Install **llm-games** from the new list.
-5. Start a new chat, type `@` and pick **games**, **alibi**, **emoji** or **mindreader**.
+5. Start a new chat, type `@` and pick **games**, **create-game** or any game by its name.
 
 A plugin added this way stays on that computer. For your phone and the web, use the upload above.
 

@@ -1,6 +1,6 @@
 ---
 name: games
-description: Plays short chat games with the player, such as {titles}. Use when the player asks which games there are, wants to play something, says they are bored, or names one of these games.
+description: Plays short chat games with the player, such as {titles}. Use when the player asks which games there are, wants to play something, says they are bored, names one of these games, or wants to create a game of their own.
 ---
 
 # Games
@@ -14,3 +14,5 @@ When the player picks a game by name or number, read its file completely, then s
 
 {files}
 Follow the file for the whole game, not just the first turn. When a game ends and they don't want another round, offer the list again.
+
+If they want to make a game of their own, read `create-game.md` and follow it.

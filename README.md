@@ -27,10 +27,14 @@ You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Co
 
 ## Add a game
 
+**The easy way:** type `/create-game` in Claude (`@create-game` or `@games` in ChatGPT, `$create-game` in Codex) and describe your idea. The AI writes the game, tests it, plays it with you and helps you send it here. You don't need to know how to code.
+
+**By hand:**
+
 1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Copy `skills/mindreader/SKILL.md` as a starting point.
 2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
-3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads.
+3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
 4. Open a pull request. The maintainer raises `version` in `.claude-plugin/plugin.json`, so that installed copies update.
 
 What makes a game work in a chat:
@@ -44,7 +48,7 @@ What makes a game work in a chat:
 
 ```
 .claude-plugin/   Claude plugin and marketplace files
-skills/           the games, plus the menu
+skills/           the games, the menu and create-game
 downloads/        ready-made files to upload, written by tools/build.py
 tools/            the build script and the text of the ChatGPT skill
 docs/             the website and the install guides

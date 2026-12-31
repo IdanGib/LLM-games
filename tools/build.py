@@ -14,6 +14,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 DOWNLOADS = ROOT / "downloads"
+NOT_GAMES = ("games", "create-game")  # the menu, and the skill that helps people write games
 COLORS = ("yellow", "red", "purple", "pink", "blue")
 MARK = re.compile(r"(<!-- GAMES:START[^\n]*-->\n).*?(<!-- GAMES:END -->)", re.S)
 
@@ -35,7 +36,7 @@ def read_skill(folder):
         problems.append("description is required, 1024 characters at most")
     if ": " in fields.get("description", "") or ": " in fields.get("tagline", ""):
         problems.append("description and tagline can't contain ': '")
-    if folder.name != "games" and not (fields.get("title") and fields.get("tagline")):
+    if folder.name not in NOT_GAMES and not (fields.get("title") and fields.get("tagline")):
         problems.append("a game needs metadata: title and tagline")
     if fields.setdefault("color", "pink") not in COLORS:
         problems.append("color must be one of " + ", ".join(COLORS))
@@ -61,7 +62,7 @@ def claude_plugin():
     return {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
 
 
-def chatgpt_skill(games):
+def chatgpt_skill(games, create):
     """All games in one skill, for apps that take one skill per upload."""
     text = (ROOT / "tools" / "chatgpt-skill.md").read_text(encoding="utf-8")
     text = text.replace("{titles}", ", ".join(g["title"] for g in games[:-1]) + " and " + games[-1]["title"])
@@ -69,7 +70,7 @@ def chatgpt_skill(games):
         "%d. **%s**: %s\n" % (i, g["title"], g["tagline"]) for i, g in enumerate(games, 1)))
     text = text.replace("{files}", "".join(
         "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
-    files = {"games/SKILL.md": text}
+    files = {"games/SKILL.md": text, "games/create-game.md": create["body"]}
     files.update(("games/games/%s.md" % g["name"], g["body"]) for g in games)
     return {name: content.encode("utf-8") for name, content in files.items()}
 
@@ -88,7 +89,8 @@ def make_zip(files):
 def main():
     check = "--check" in sys.argv
     skills = [read_skill(f) for f in sorted(SKILLS.iterdir()) if (f / "SKILL.md").exists()]
-    games = [s for s in skills if s["name"] != "games"]
+    games = [s for s in skills if s["name"] not in NOT_GAMES]
+    create = next(s for s in skills if s["name"] == "create-game")
     menu = "".join("%d. **%s** `/%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])
                    for i, g in enumerate(games, 1))
     table = "| Game | Start it | What it is |\n| --- | --- | --- |\n" + "".join(
@@ -102,7 +104,7 @@ def main():
             if check:
                 raise SystemExit("%s is out of date: run python3 tools/build.py" % path.name)
             path.write_text(new, encoding="utf-8")
-    for name, files in (("claude-plugin.zip", claude_plugin()), ("chatgpt-skill.zip", chatgpt_skill(games))):
+    for name, files in (("claude-plugin.zip", claude_plugin()), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
         path, new = DOWNLOADS / name, make_zip(files)
         if not path.exists() or path.read_bytes() != new:
             if check:
