@@ -1,18 +1,21 @@
 ---
 name: games
-description: Shows the menu of installed chat games and starts the one the player picks. Use when the player types /games, asks which games are available, or says they are bored or want to play something without naming a game.
+description: Shows the menu of installed chat games and starts the one the player picks. Use when the player types /games, says only "games" after a game, asks which games are available or how the games work, or says they are bored or want to play something without naming a game.
 ---
 
 # Games menu
 
-Show this list, translated into the player's language. Write each command the way this app starts a skill: `/name` in Claude and Gemini, `@name` in ChatGPT, `$name` in Codex.
+Show this list and the two lines under it, translated into the player's language. Keep the commands as they are, but in the ChatGPT app start them with `@`.
 
 <!-- GAMES:START (written by tools/build.py) -->
-1. **Alibi** `/alibi`: You are the suspect. Survive 8 questions without contradicting yourself.
-2. **Emoji Duel** `/emoji`: Guess the movie from the emojis, then send your own and try to stump the AI.
-3. **Mind Reader** `/mindreader`: Think of anything. The AI has 20 yes-or-no questions to guess it.
-4. **Used Car** `/used-car`: Talk the seller down to half the price. He has an answer for everything.
+1. **Alibi** `$llm-games:alibi`: You are the suspect. Survive 8 questions without contradicting yourself.
+2. **Emoji Duel** `$llm-games:emoji`: Guess the movie from the emojis, then send your own and try to stump the AI.
+3. **Mind Reader** `$llm-games:mindreader`: Think of anything. The AI has 20 yes-or-no questions to guess it.
+4. **Used Car** `$llm-games:used-car`: Talk the seller down to half the price. He has an answer for everything.
 <!-- GAMES:END -->
+
+- **In a game:** `pause`, `continue`, `restart`, `stop`. For the sound: `quieter`, `louder`, `no sound`.
+- **Make your own:** `$llm-games:create-game`
 
 Then ask which one they want. Add nothing else: no rules and no tips.
 

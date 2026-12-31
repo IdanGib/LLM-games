@@ -11,9 +11,9 @@ In ChatGPT you start a skill with `@`, not `/`.
 1. Download [chatgpt-skill.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip). Don't unzip it.
 2. In ChatGPT, open **Plugins**, then the **Skills** tab.
 3. Select **Add** (or **Create**), then **Upload from your computer**, and choose the file.
-4. ChatGPT scans the skill first. When it's ready, start a new chat, type `@` and pick **games**.
+4. ChatGPT scans the skill first. When it's ready, start a new chat, type `@` and pick **llm-games**.
 
-This is one skill that holds every game. To skip the menu, name a game: `@games emoji`.
+This is one skill that holds every game. To skip the menu, name a game: `@llm-games emoji`.
 
 On a work or school plan, an admin may have to allow skill uploads.
 
@@ -36,11 +36,11 @@ codex plugin marketplace add IdanGib/LLM-games
 codex plugin add llm-games@idangib
 ```
 
-Start a new session and type `$games`.
+Start a new session and type `$llm-games:games`.
 
 ## Update
 
-- **Web:** download the file again and upload it in place of the old skill.
+- **Web:** download the file again and upload it. If you still have the old skill called **games**, remove it.
 - **Codex:** run `codex plugin marketplace upgrade idangib`, then `codex plugin add llm-games@idangib`.
 
 ## Remove

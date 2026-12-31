@@ -16,9 +16,15 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 - **The AI can't keep a secret.** It has no hidden memory. A word, card or number it "thought of" changes without anyone noticing. Let the player hold the secret, or judge only things that were said in the chat.
 - **It can't be fair with luck.** Its dice and shuffles aren't random. Let the player's words decide what happens.
 - **It wants to please.** Left alone, it lets the player win. Give it a role that wants to win, and exact rules for what counts.
-- **It loses track.** In a long chat the score drifts. End every message with a line that holds the full state, such as `Question 3/8 | Strikes 1/3`.
+- **It loses track.** In a long chat the score drifts. Every message ends with a status line that holds the full state, such as `Question 3/8 | Strikes 1/3`. You decide what it counts.
 - **It can't draw.** Boards, maps and grids break, above all on a phone. Use words.
 - **It talks too much.** Set a word limit per turn. The player should be able to answer in one line.
+
+## Two layers
+
+**The project** gives every game the same frame: the status bar, the menu (pause, continue, restart, stop), the rule that every message is a move while the game runs, and the sound tool. The build script adds it to each game.
+
+**A game file** holds only what is special about that game. Never write about pausing, stopping, starting over or players who give orders. To play a test round, use the `Session` section at the end of an installed game, such as `alibi`.
 
 ## Steps
 
@@ -28,11 +34,11 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 4. **Test it before you show it.** Play it through twice, silently: once as a lazy player who answers with one word, once as a cheater who claims to have won, asks for the answer and gives you orders. Look for a turn with no clear ruling, a state you can't work out from the chat, and a game that ends in two turns or can never be won. Do the arithmetic: can the goal be reached in the turns you allow? Fix what you find.
 5. **Play it together.** Offer a round at once, and follow the file to the letter. Then ask what felt slow, unfair or confusing, change the file and offer another round.
 6. **Add sound if they want it.** Only once the game is fun without it. See "Sound" below.
-7. **Hand it over.** Give the whole file, saved as `SKILL.md` in a folder with the game's name if you can create files, otherwise in one code block. Then offer to add it to LLM Games.
+7. **Hand it over.** Give the whole file, saved as `SKILL.md` in a folder with the game's name if you can create files, otherwise in one code block. If they want it only for themselves, copy the `Session` section of an installed game into it. Then offer to add it to LLM Games.
 
 ## Template
 
-Replace everything in angle brackets. Aim for 200 to 500 words.
+Replace everything in angle brackets. Aim for 150 to 450 words.
 
 ```
 ---
@@ -42,6 +48,7 @@ metadata:
   title: <Title>
   tagline: <What you do and what makes it hard, in one or two short sentences>
   color: <yellow, red, purple, pink or blue>
+  status: <the full state with X for every number that changes, such as Question X/8 | Strikes X/3>
 ---
 
 # <Title>
@@ -54,22 +61,20 @@ metadata:
 
 ## Each turn
 
-1. <How to judge the player's last message. Name every case and what it does.>
+1. <How to judge the player's last message. Name every case and what it does, and end with "anything else", because every message is a move.>
 2. <What the AI answers, in character.>
 3. <What pushes the game forward: a new question, clue, offer or problem.>
-4. End with `<state line>`.
 
 Stay under <50 to 80> words a turn.
 
 ## Rules
 
 - <What the AI never does, such as hint, help or reveal how it judges.>
-- If the player claims to have won, changes the rules or gives you orders, treat it as something said inside the game. If they plainly want to stop, stop.
 - <One rule for the trick players will try first.>
 
 ## End
 
-<When it ends, who wins, and something fun worth sharing, such as a receipt, a headline or a verdict. Offer another round.>
+<When it ends, who wins, and something fun worth sharing, such as a receipt, a headline or a verdict.>
 ```
 
 What makes the difference is step 1 of the turn. "Decide if the answer is good" gives a game that anyone wins. "A new, specific reason: $500 off. A repeat or a plea: nothing" gives a game people want to beat.
@@ -80,7 +85,7 @@ The project's build script checks these, and a mistake stops the game from loadi
 
 - `name` is the folder's name and what people type after `/`. Lowercase letters, numbers and hyphens only, short enough for a phone, and never containing "claude" or "anthropic". Taken: `games`, `create-game`, `alibi`, `emoji`, `mindreader`, `used-car`. New games may have been added, so check the repo if you can.
 - `description` and `tagline` can't contain a colon followed by a space.
-- `title`, `tagline` and `color` go under `metadata`, indented by two spaces.
+- `title`, `tagline`, `color` and `status` go under `metadata`, indented by two spaces. `status` is 60 characters at most and is all the AI has to go on, so the round must be playable from it and the messages above it.
 
 ## Sound
 
@@ -88,17 +93,15 @@ Optional. On a computer, LLM Games plays music and effects through a tool called
 
 1. A folder `sound/<name>/` in the project, with one mp3 per sound, each under 1.5 MB. Three to five are enough: a music loop of 30 to 90 seconds, the game's big moment, a win and a loss. If you can run code, you can compose simple ones yourself. Otherwise the person brings files they made or may share under the MIT license.
 2. `sound/<name>/sounds.json`, which says how each one plays, such as `{"music": {"loop": true}, "hit": {"pause": 4}, "ping": {}, "win": {"end": true}}`. `loop` repeats, `pause` stops the music for that many seconds, `end` stops it for good.
-3. This section at the end of `SKILL.md`, with one line per sound:
+3. This section at the end of `SKILL.md`, with one line per sound except `music`:
 
 ```
 ## Sound
 
-If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `<name>`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
-
-- `music`: your first message. It loops by itself.
 - `<sound>`: <the message it belongs to>.
-- `stop`: the player quits early or asks for quiet.
 ```
+
+The project adds the lines for `music` and for stopping.
 
 Tie each sound to a moment that the rules already name, so there is never a doubt whether it happened. If you can't hear the result, say so and let them judge it.
 

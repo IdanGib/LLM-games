@@ -14,7 +14,8 @@ import sys
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SKILLS = ROOT / "skills"
+CORE = ROOT / "core"  # layer 1: the rules that every game shares
+SKILLS = ROOT / "skills"  # layer 2: the games, plus the menu and create-game
 SOUND = ROOT / "sound"
 DOWNLOADS = ROOT / "downloads"
 PLUGINS = ROOT / "plugins"
@@ -42,10 +43,17 @@ def read_skill(folder):
         problems.append("description and tagline can't contain ': '")
     if folder.name not in NOT_GAMES and not (fields.get("title") and fields.get("tagline")):
         problems.append("a game needs metadata: title and tagline")
+    if folder.name not in NOT_GAMES:
+        status = fields.get("status", "")
+        if not re.search(r"\bX\b", status.replace("$X", "X")) or len(status) > 60 or "`" in status:
+            problems.append("a game needs metadata: status, such as Question X/8 | Strikes X/3, 60 characters at most")
+        if re.search(r"play_sound|llm-games:|^#+ Session", text, re.M):
+            problems.append("the status bar, the menu and the sound tool come from core/, so leave them out")
     if fields.setdefault("color", "pink") not in COLORS:
         problems.append("color must be one of " + ", ".join(COLORS))
     if problems:
         raise SystemExit("%s: %s" % (folder.name, "; ".join(problems)))
+    fields["head"] = match[0]
     fields["body"] = text[match.end():].strip() + "\n"
     return fields
 
@@ -58,8 +66,8 @@ def check_sound(games):
             raise SystemExit("sound/%s: there is no game with this name" % folder.name)
         settings = json.loads((folder / "sounds.json").read_text(encoding="utf-8"))
         section = re.search(r"^## Sound\n(.*?)(?=^## |\Z)", game["body"], re.S | re.M)
-        said = set(re.findall(r"^- `([\w-]+)`:", section[1], re.M)) - {"stop"} if section else set()
-        wanted = {name for name, how in settings.items() if not how.get("hidden")}
+        said = set(re.findall(r"^- `([\w-]+)`:", section[1], re.M)) if section else set()
+        wanted = {name for name, how in settings.items() if not how.get("hidden")} - {"music"}
         problems = ["%s.mp3 is missing" % n for n in settings if not (folder / (n + ".mp3")).exists()]
         problems += ["%s isn't in sounds.json" % f.name for f in sorted(folder.glob("*.mp3")) if f.stem not in settings]
         problems += ["%s is larger than 1.5 MB" % f.name for f in sorted(folder.glob("*.mp3")) if f.stat().st_size > 1500000]
@@ -67,6 +75,18 @@ def check_sound(games):
         problems += ["the game's Sound section mentions `%s`, which isn't in sounds.json" % n for n in sorted(said - wanted)]
         if problems:
             raise SystemExit("sound/%s: %s" % (folder.name, "; ".join(problems)))
+
+
+def full_game(game, sound=True):
+    """What the AI reads: the game's own rules, then the shared ones with this game's name and status filled in."""
+    parts = re.split(r"^## Sound\n", game["body"], flags=re.M)
+    text = parts[0].strip() + "\n\n" + (CORE / "session.md").read_text(encoding="utf-8").strip() + "\n"
+    if sound and len(parts) > 1:
+        moments = parts[1].strip()
+        if (SOUND / game["name"] / "music.mp3").exists():
+            moments = "- `music`: the first message of every round, and after **continue**. It loops by itself.\n" + moments
+        text += "\n" + (CORE / "sound.md").read_text(encoding="utf-8").strip().replace("{moments}", moments) + "\n"
+    return text.replace("{name}", game["name"]).replace("{status}", game["status"])
 
 
 def sticker(game):
@@ -82,7 +102,7 @@ def as_json(content):
     return (json.dumps(content, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def plugin(app):
+def plugin(app, games):
     """All games and their sound for one app. Each app gets a folder of its own, with nothing in it but the plugin:
     claude.ai refuses a plugin that also holds another app's plugin.json."""
     manifest = json.loads((ROOT / "tools" / "plugin.json").read_text(encoding="utf-8"))
@@ -97,6 +117,10 @@ def plugin(app):
     paths += [p for top in (SKILLS, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
     files.update((p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in paths)
     files["README.md"] = files.pop("tools/plugin-readme.md")
+    files.update(("skills/%s/SKILL.md" % g["name"], (g["head"] + "\n" + full_game(g)).encode("utf-8")) for g in games)
+    if app == "codex":  # Codex starts a skill with $, and the ChatGPT desktop app with @
+        menu = files["skills/games/SKILL.md"].decode("utf-8").replace("`/llm-games:", "`$llm-games:")
+        files["skills/games/SKILL.md"] = menu.replace("Keep the commands exactly as they are.", "Keep the commands as they are, but in the ChatGPT app start them with `@`.").encode("utf-8")
     return files
 
 
@@ -123,8 +147,8 @@ def chatgpt_skill(games, create):
         "%d. **%s**: %s\n" % (i, g["title"], g["tagline"]) for i, g in enumerate(games, 1)))
     text = text.replace("{files}", "".join(
         "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
-    files = {"games/SKILL.md": text, "games/create-game.md": create["body"]}
-    files.update(("games/games/%s.md" % g["name"], re.sub(r"\n## Sound\n.*?(?=^## |\Z)", "", g["body"], flags=re.S | re.M)) for g in games)
+    files = {"llm-games/SKILL.md": text, "llm-games/create-game.md": create["body"]}
+    files.update(("llm-games/games/%s.md" % g["name"], full_game(g, sound=False)) for g in games)
     return {name: content.encode("utf-8") for name, content in files.items()}
 
 
@@ -145,10 +169,10 @@ def main():
     games = [s for s in skills if s["name"] not in NOT_GAMES]
     check_sound(games)
     create = next(s for s in skills if s["name"] == "create-game")
-    menu = "".join("%d. **%s** `/%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])
+    menu = "".join("%d. **%s** `/llm-games:%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])
                    for i, g in enumerate(games, 1))
     table = "| Game | Start it | What it is |\n| --- | --- | --- |\n" + "".join(
-        "| %s | `/%s` | %s |\n" % (g["title"], g["name"], g["tagline"]) for g in games)
+        "| %s | `/llm-games:%s` | %s |\n" % (g["title"], g["name"], g["tagline"]) for g in games)
     for path, content in (
             (SKILLS / "games" / "SKILL.md", menu), (ROOT / "README.md", table),
             (ROOT / "docs" / "index.html", "".join(map(sticker, games)))):
@@ -159,8 +183,8 @@ def main():
                 raise SystemExit("%s is out of date: run python3 tools/build.py" % path.name)
             path.write_text(new, encoding="utf-8")
     for app in ("claude", "codex"):
-        write_plugin(app, plugin(app), check)
-    for name, files in (("claude-plugin.zip", plugin("claude")), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
+        write_plugin(app, plugin(app, games), check)
+    for name, files in (("claude-plugin.zip", plugin("claude", games)), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
         path, new = DOWNLOADS / name, make_zip(files)
         if not path.exists() or path.read_bytes() != new:
             if check:

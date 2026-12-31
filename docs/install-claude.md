@@ -8,13 +8,13 @@ One install gives you every game and its sound.
 2. Select **Add**, then **Add marketplace**, then **Add from a repository**.
 3. Enter `IdanGib/LLM-games`.
 4. Find **llm-games** in the list and add it too. The marketplace alone brings no games.
-5. Start a new chat and type `/games`.
+5. Start a new chat and type `/llm-games:games`. Typing `/games` and picking it from the list works too.
 
 On a personal plan, **Code execution and file creation** must be on, under Settings, Capabilities. Claude needs it for any skill.
 
 On a Team or Enterprise plan, an owner may have to allow plugins first.
 
-### No `/games` in the chat?
+### No games in the chat?
 
 - Look for **llm-games** under **Your plugins**. If it isn't there, do step 4.
 - Start a new chat. A chat that was already open doesn't get new games.
@@ -43,7 +43,7 @@ claude plugin marketplace add IdanGib/LLM-games
 claude plugin install llm-games@idangib
 ```
 
-Start a new session and type `/games`. If another plugin already uses a name such as `/emoji`, use the full one: `/llm-games:emoji`.
+Start a new session and type `/llm-games:games`.
 
 ## Update
 

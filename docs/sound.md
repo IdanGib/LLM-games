@@ -15,9 +15,9 @@ The sound needs [Node.js](https://nodejs.org) on the computer. If you hear nothi
 
 The first time, the app may ask whether the game can use `play_sound`. Choose to always allow it, and it won't ask in the middle of a game.
 
-During a game you can say "quieter", "louder" or "no sound".
+During a game you can say "quieter", "louder" or "no sound". The volume is remembered for next time, in a small file called `.llm-games.json` in your home folder. The music also stops when you pause.
 
-It works offline. The program is [one short file](../sound/server.js) that plays the files in this repo and reads nothing else.
+It works offline. The program is [one short file](../sound/server.js) that plays the files in this repo. Apart from the volume, it saves nothing.
 
 ## Add sound to your game
 
@@ -39,7 +39,7 @@ Sound is optional. Finish the game first, then add:
    - `pause`: the music stops for this many seconds, then comes back.
    - `end`: the music stops for good.
    - `volume`: from 0 to 1. Without it, music plays at 0.5 and effects at 0.95.
-3. **When to play them.** End `skills/<game>/SKILL.md` with a `## Sound` section. Copy it from another game, such as [Alibi](../skills/alibi/SKILL.md), and write one line for each sound that says which message it belongs to.
+3. **When to play them.** End `skills/<game>/SKILL.md` with a `## Sound` section. Copy it from another game, such as [Alibi](../skills/alibi/SKILL.md), and write one line for each sound that says which message it belongs to. Leave out `music` and stopping: every game gets those from [core/sound.md](../core/sound.md).
 4. Run `python3 tools/build.py`. It checks that the files, the settings and the game agree.
 
 The sounds in this repo were made with code for this project, and are under the MIT license like everything else here.

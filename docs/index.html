@@ -55,18 +55,18 @@
       <button class="lg-tab" role="tab" id="tab-codex" aria-controls="codex" aria-selected="false" tabindex="-1">Codex</button>
     </div>
     <div class="lg-panel" role="tabpanel" id="claude" aria-labelledby="tab-claude">
-      <ol><li>Open <a href="https://claude.ai/plugins">claude.ai/plugins</a> and choose Add, then Add marketplace.</li><li>Enter <span class="inline">IdanGib/LLM-games</span></li><li>Find llm-games in the list and add it too.</li><li>Start a new chat and type <span class="inline">/games</span></li></ol>
+      <ol><li>Open <a href="https://claude.ai/plugins">claude.ai/plugins</a> and choose Add, then Add marketplace.</li><li>Enter <span class="inline">IdanGib/LLM-games</span></li><li>Find llm-games in the list and add it too.</li><li>Start a new chat and type <span class="inline">/llm-games:games</span></li></ol>
       <p>In the desktop app, the games also play their own music and effects.</p>
       <p>In Claude Code, one line does it:</p>
       <div class="lg-command"><code>/plugin install llm-games --marketplace IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
       <p><a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-claude.md">Full Claude guide</a></p>
     </div>
     <div class="lg-panel" role="tabpanel" id="chatgpt" aria-labelledby="tab-chatgpt" hidden>
-      <ol><li><a href="https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip">Download the games file</a>. Don't unzip it.</li><li>In ChatGPT, open Plugins, then Skills. Choose Add and upload the file.</li><li>Start a new chat, type <span class="inline">@</span> and pick games.</li></ol>
+      <ol><li><a href="https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip">Download the games file</a>. Don't unzip it.</li><li>In ChatGPT, open Plugins, then Skills. Choose Add and upload the file.</li><li>Start a new chat, type <span class="inline">@</span> and pick llm-games.</li></ol>
       <p>No Skills tab? Your account may not have it yet. The <a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-chatgpt.md">full ChatGPT guide</a> shows the desktop app way.</p>
     </div>
     <div class="lg-panel" role="tabpanel" id="codex" aria-labelledby="tab-codex" hidden>
-      <ol><li>Run these two commands in a terminal.</li><li>Start a new session and type <span class="inline">$games</span></li></ol>
+      <ol><li>Run these two commands in a terminal.</li><li>Start a new session and type <span class="inline">$llm-games:games</span></li></ol>
       <div class="lg-command"><code>codex plugin marketplace add IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
       <div class="lg-command"><code>codex plugin add llm-games@idangib</code><button class="lg-copy" type="button">Copy</button></div>
     </div>
@@ -94,6 +94,7 @@ metadata:
   title: Pirate Court
   tagline: Defend yourself. The judge is a parrot.
   color: blue
+  status: Question X/6 | Plank X/3
 ---
 
 # Pirate Court
@@ -101,10 +102,11 @@ metadata:
 You are a parrot and a very strict judge.
 Accuse the player of a ridiculous sea crime.
 
-Each turn, ask one question and end with
-`Plank: X/3`.
+Each turn, ask one question.
+A boring answer is one step on the plank.
 
-Three bad answers and they walk the plank.</pre>
+Three steps and they fall in.
+Six good questions and they go free.</pre>
 </section>
 </main>
 

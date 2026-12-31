@@ -1,17 +1,25 @@
 // The sound of LLM Games: a small local MCP server with one tool, play_sound.
 // It plays the files in sound/<game>/ through this computer's speakers. No network, no dependencies.
 //
-// When to play each sound is written in the game itself, under "## Sound" in skills/<game>/SKILL.md.
+// When to play each sound is written in the game itself, under "## Sound" in its SKILL.md.
 // How to play it is in sound/<game>/sounds.json: loop, pause (seconds without music), end (stops the music), volume.
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const QUIET_AFTER = 15 * 60 * 1000; // music never plays on after a game that was left open
 const SKILLS = path.join(__dirname, "..", "skills");
 
+const SETTINGS = path.join(os.homedir(), ".llm-games.json"); // only the volume, so that it lasts between games
+
 let volume = 0.7;
+try {
+  const saved = JSON.parse(fs.readFileSync(SETTINGS, "utf8")).volume;
+  if (saved >= 0 && saved <= 100) volume = saved / 100;
+} catch { /* nothing saved yet */ }
+
 const running = new Set();
 let music = null; // { game, name, child } while a loop is on
 let timers = [];
@@ -103,7 +111,10 @@ function loop(game, name) {
 
 function play({ game, sound, volume: wanted }) {
   const louder = Number.isFinite(wanted) && wanted / 100 !== volume;
-  if (louder) volume = Math.min(100, Math.max(0, wanted)) / 100;
+  if (louder) {
+    volume = Math.min(100, Math.max(0, wanted)) / 100;
+    try { fs.writeFileSync(SETTINGS, JSON.stringify({ volume: Math.round(volume * 100) }) + "\n"); } catch { /* it still changes for now */ }
+  }
   const back = music; // the music to return to, also when a sound cuts in twice
   if (sound === "stop") { silence(); return "Quiet now."; }
   const how = games[game]?.sounds[sound];
@@ -142,13 +153,13 @@ const tool = {
     "whenever one of the moments below happens, call this tool first and then write your message, so that both land together. One call per moment. " +
     "Never ask about the sound, announce it or mention it, and carry on normally if it doesn't work.\n\n" +
     Object.entries(games).map(([id, g]) => `${g.title} (game: "${id}")\n${g.moments.join("\n")}`).join("\n\n") +
-    "\n\nIn every game, `stop` ends all sound: use it when the player quits early, turns to something else or asks for quiet. After a request for quiet, play nothing more in that game.",
+    "\n\nIn every game, `stop` ends all sound: use it when the game pauses, when it ends without a sound of its own, and when the player asks for quiet. After a request for quiet, play nothing more in that game.",
   inputSchema: {
     type: "object",
     properties: {
       game: { type: "string", enum: Object.keys(games), description: "The game being played." },
       sound: { type: "string", enum: [...names, "stop"], description: "The moment that happened." },
-      volume: { type: "number", minimum: 0, maximum: 100, description: "Only when the player asks for louder or quieter. The normal volume is 70. Send it with the sound music." },
+      volume: { type: "number", minimum: 0, maximum: 100, description: "Only when the player asks for louder or quieter. The normal volume is " + Math.round(volume * 100) + ". Send it with the sound music." },
     },
     required: ["game", "sound"],
     additionalProperties: false,

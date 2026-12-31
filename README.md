@@ -7,10 +7,10 @@ Small, silly games you play by chatting with an AI. One install gives you every 
 <!-- GAMES:START (written by tools/build.py) -->
 | Game | Start it | What it is |
 | --- | --- | --- |
-| Alibi | `/alibi` | You are the suspect. Survive 8 questions without contradicting yourself. |
-| Emoji Duel | `/emoji` | Guess the movie from the emojis, then send your own and try to stump the AI. |
-| Mind Reader | `/mindreader` | Think of anything. The AI has 20 yes-or-no questions to guess it. |
-| Used Car | `/used-car` | Talk the seller down to half the price. He has an answer for everything. |
+| Alibi | `/llm-games:alibi` | You are the suspect. Survive 8 questions without contradicting yourself. |
+| Emoji Duel | `/llm-games:emoji` | Guess the movie from the emojis, then send your own and try to stump the AI. |
+| Mind Reader | `/llm-games:mindreader` | Think of anything. The AI has 20 yes-or-no questions to guess it. |
+| Used Car | `/llm-games:used-car` | Talk the seller down to half the price. He has an answer for everything. |
 <!-- GAMES:END -->
 
 You can play in any language the AI speaks, Hebrew included.
@@ -19,17 +19,17 @@ You can play in any language the AI speaks, Hebrew included.
 
 Once per app. You get every game, and new games come with updates.
 
-**Claude:** open [claude.ai/plugins](https://claude.ai/plugins), choose **Add**, **Add marketplace**, and enter `IdanGib/LLM-games`. Then find **llm-games** in the list and add it too. Type `/games` in a new chat. ([full guide](docs/install-claude.md))
+**Claude:** open [claude.ai/plugins](https://claude.ai/plugins), choose **Add**, **Add marketplace**, and enter `IdanGib/LLM-games`. Then find **llm-games** in the list and add it too. Type `/llm-games:games` in a new chat. ([full guide](docs/install-claude.md))
 
-**Claude Code:** one line, then `/games` in a new session.
+**Claude Code:** one line, then `/llm-games:games` in a new session.
 
 ```
 /plugin install llm-games --marketplace IdanGib/LLM-games
 ```
 
-**ChatGPT:** download [chatgpt-skill.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip) and upload it under **Plugins**, **Skills**, **Add**. Then type `@games` in a new chat. ([full guide, with the desktop app](docs/install-chatgpt.md))
+**ChatGPT:** download [chatgpt-skill.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip) and upload it under **Plugins**, **Skills**, **Add**. Then type `@llm-games` in a new chat. ([full guide, with the desktop app](docs/install-chatgpt.md))
 
-**Codex:** two lines, then `$games` in a new session.
+**Codex:** two lines, then `$llm-games:games` in a new session.
 
 ```
 codex plugin marketplace add IdanGib/LLM-games
@@ -38,7 +38,17 @@ codex plugin add llm-games@idangib
 
 Gemini and others are planned.
 
-To skip the menu, start a game by its name: `/emoji` in Claude, `@games emoji` in ChatGPT, `$emoji` in Codex.
+To skip the menu, start a game by its name: `/llm-games:emoji` in Claude, `@llm-games emoji` in ChatGPT, `$llm-games:emoji` in Codex.
+
+## While you play
+
+Every message ends with the same bar:
+
+> `llm-games:alibi | Question 3/8 | Strikes 1/3`
+>
+> `pause | restart | stop`
+
+While a game runs, everything you write is part of it. To step out, write one of the words in the bar and nothing else. After a pause you can chat normally, and `continue` brings the game back.
 
 ## Sound
 
@@ -46,12 +56,12 @@ On a computer, the games play their own music and effects in the Claude desktop 
 
 ## Add a game
 
-**The easy way:** type `/create-game` in Claude (`@create-game` or `@games` in ChatGPT, `$create-game` in Codex) and describe your idea. The AI writes the game, tests it, plays it with you and helps you send it here. You don't need to know how to code.
+**The easy way:** type `/llm-games:create-game` in Claude (`@llm-games` in ChatGPT, `$llm-games:create-game` in Codex) and describe your idea. The AI writes the game, tests it, plays it with you and helps you send it here. You don't need to know how to code.
 
 **By hand:**
 
-1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Copy `skills/mindreader/SKILL.md` as a starting point.
-2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. `pink` is the only color not used yet, and sharing a color is fine.
+1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the menu and pausing come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
+2. Fill in `name`, `description`, and `title`, `tagline`, `color` and `status` under `metadata`. The menu, the website and the bar are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page, the plugins and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
 4. If you like, [add sound](docs/sound.md#add-sound-to-your-game).
@@ -61,12 +71,15 @@ What makes a game work in a chat:
 
 - **Short messages, no board.** Each turn should fit on a phone screen and be answerable in one line.
 - **No secrets that only the AI knows.** It doesn't remember a word it "thought of". Let the player keep the secret, or put enough in the chat to check the answer.
-- **Show the state every turn**, such as `Question 3/8`, so it survives a long chat.
+- **Put the whole state in `status`**, such as `Question X/8 | Strikes X/3`. The AI reads it from its own last message, so it survives a long chat.
 - **Give the AI a reason to beat the player.** Otherwise it lets them win.
 
 ## Project layout
 
+There are two layers. `core/` is the console: the rules that every game shares. Each file in `skills/` is one game and nothing else. The build joins them.
+
 ```
+core/             the bar, the menu words, pausing and sound, written once
 skills/           the games, the menu and create-game
 sound/            music and effects, and the small program that plays them
 plugins/          what Claude and Codex install, written by tools/build.py
