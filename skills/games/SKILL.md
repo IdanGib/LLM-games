@@ -11,6 +11,7 @@ Show this list, translated into the player's language. Write each command the wa
 1. **Alibi** `/alibi`: You are the suspect. Survive 8 questions without contradicting yourself.
 2. **Emoji Duel** `/emoji`: Guess the movie from the emojis, then send your own and try to stump the AI.
 3. **Mind Reader** `/mindreader`: Think of anything. The AI has 20 yes-or-no questions to guess it.
+4. **Used Car** `/used-car`: Talk the seller down to half the price. He has an answer for everything.
 <!-- GAMES:END -->
 
 Then ask which one they want. Add nothing else: no rules and no tips.

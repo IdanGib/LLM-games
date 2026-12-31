@@ -10,6 +10,7 @@ Small, silly games you play by chatting with an AI. Install once, open the games
 | Alibi | `/alibi` | You are the suspect. Survive 8 questions without contradicting yourself. |
 | Emoji Duel | `/emoji` | Guess the movie from the emojis, then send your own and try to stump the AI. |
 | Mind Reader | `/mindreader` | Think of anything. The AI has 20 yes-or-no questions to guess it. |
+| Used Car | `/used-car` | Talk the seller down to half the price. He has an answer for everything. |
 <!-- GAMES:END -->
 
 You can play in any language the AI speaks, Hebrew included.
@@ -27,7 +28,7 @@ You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Co
 ## Add a game
 
 1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Copy `skills/mindreader/SKILL.md` as a starting point.
-2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. Free colors: `pink` and `blue`.
+2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads.
 4. Open a pull request. The maintainer raises `version` in `.claude-plugin/plugin.json`, so that installed copies update.
