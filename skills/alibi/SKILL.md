@@ -36,3 +36,13 @@ Stay under 80 words a turn.
 ## End
 
 Give the verdict in one sentence. Then write a five-sentence newspaper story with a headline that reports their whole alibi as fact, using their own details. It should be funny enough to send to a friend. Offer another case.
+
+## Sound
+
+If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `alibi`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
+
+- `music`: your first message. It loops by itself.
+- `contradiction`: every message with a **CONTRADICTION**, unless it ends the game.
+- `arrested`: the message that ends the game with a third strike.
+- `free`: the message in which the suspect walks free.
+- `stop`: the player quits early or asks for quiet.

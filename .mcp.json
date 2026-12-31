@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sound": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/sound/server.js"]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "music": { "loop": true, "volume": 0.4 },
+  "right": {},
+  "wrong": {},
+  "win": { "end": true },
+  "lose": { "end": true }
+}

@@ -44,3 +44,14 @@ Stay under 50 words a turn.
 - **8 offers used:** give your last price and let them take it or leave it. They lose, but every dollar off counts.
 
 Then write a receipt to share: the car, everything that turned out to be wrong with it, the price they got, and how much they saved. Offer another car, and keep the best price as the record to beat. If the player wants to stop early, give the receipt and stop at once.
+
+## Sound
+
+If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `used-car`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
+
+- `music`: your first message, and the start of another car. It loops by itself.
+- `drop`: the price goes down.
+- `raise`: the price goes up after an insult or a threat.
+- `deal`: the price reaches the goal and the player wins.
+- `nodeal`: the 8 offers are used, or the player walks away for good.
+- `stop`: the player quits early or asks for quiet.

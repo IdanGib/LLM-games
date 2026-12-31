@@ -6,6 +6,7 @@
 """
 import html
 import io
+import json
 import pathlib
 import re
 import sys
@@ -13,6 +14,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
+SOUND = ROOT / "sound"
 DOWNLOADS = ROOT / "downloads"
 NOT_GAMES = ("games", "create-game")  # the menu, and the skill that helps people write games
 COLORS = ("yellow", "red", "purple", "pink", "blue")
@@ -46,6 +48,25 @@ def read_skill(folder):
     return fields
 
 
+def check_sound(games):
+    """Sound is optional. sound/<game>/ holds the mp3 files and sounds.json, and the game says when to play them."""
+    for folder in sorted(p for p in SOUND.iterdir() if p.is_dir()):
+        game = next((g for g in games if g["name"] == folder.name), None)
+        if not game:
+            raise SystemExit("sound/%s: there is no game with this name" % folder.name)
+        settings = json.loads((folder / "sounds.json").read_text(encoding="utf-8"))
+        section = re.search(r"^## Sound\n(.*?)(?=^## |\Z)", game["body"], re.S | re.M)
+        said = set(re.findall(r"^- `([\w-]+)`:", section[1], re.M)) - {"stop"} if section else set()
+        wanted = {name for name, how in settings.items() if not how.get("hidden")}
+        problems = ["%s.mp3 is missing" % n for n in settings if not (folder / (n + ".mp3")).exists()]
+        problems += ["%s isn't in sounds.json" % f.name for f in sorted(folder.glob("*.mp3")) if f.stem not in settings]
+        problems += ["%s is larger than 1.5 MB" % f.name for f in sorted(folder.glob("*.mp3")) if f.stat().st_size > 1500000]
+        problems += ["the game's Sound section doesn't mention `%s`" % n for n in sorted(wanted - said)]
+        problems += ["the game's Sound section mentions `%s`, which isn't in sounds.json" % n for n in sorted(said - wanted)]
+        if problems:
+            raise SystemExit("sound/%s: %s" % (folder.name, "; ".join(problems)))
+
+
 def sticker(game):
     """One game on the website. The picture is docs/site/<game>.webp, or the mascot."""
     art = game["name"] if (ROOT / "docs" / "site" / (game["name"] + ".webp")).exists() else "mascot"
@@ -55,15 +76,24 @@ def sticker(game):
         % (game["color"], art, html.escape(game["title"]), html.escape(game["tagline"]), game["name"]))
 
 
+def codex_plugin():
+    """Codex and the ChatGPT desktop app: the same plugin, with paths written their way."""
+    manifest = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    manifest.update(skills="./skills/", mcpServers="./.codex-plugin/mcp.json")
+    sound = {"mcpServers": {"sound": {"command": "node", "args": ["sound/server.js"], "cwd": "."}}}
+    return {name: json.dumps(content, indent=2, ensure_ascii=False) + "\n"
+            for name, content in (("plugin.json", manifest), ("mcp.json", sound))}
+
+
 def claude_plugin():
     """The whole plugin, for Claude's Upload plugin."""
-    files = [ROOT / ".claude-plugin" / "plugin.json"]
-    files += [p for p in sorted(SKILLS.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
+    files = [ROOT / ".claude-plugin" / "plugin.json", ROOT / ".mcp.json"]
+    files += [p for top in (SKILLS, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
     return {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
 
 
 def chatgpt_skill(games, create):
-    """All games in one skill, for apps that take one skill per upload."""
+    """All games in one skill, for apps that take one skill per upload. They can't play sound, so it's left out."""
     text = (ROOT / "tools" / "chatgpt-skill.md").read_text(encoding="utf-8")
     text = text.replace("{titles}", ", ".join(g["title"] for g in games[:-1]) + " and " + games[-1]["title"])
     text = text.replace("{menu}", "".join(
@@ -71,7 +101,7 @@ def chatgpt_skill(games, create):
     text = text.replace("{files}", "".join(
         "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
     files = {"games/SKILL.md": text, "games/create-game.md": create["body"]}
-    files.update(("games/games/%s.md" % g["name"], g["body"]) for g in games)
+    files.update(("games/games/%s.md" % g["name"], re.sub(r"\n## Sound\n.*?(?=^## |\Z)", "", g["body"], flags=re.S | re.M)) for g in games)
     return {name: content.encode("utf-8") for name, content in files.items()}
 
 
@@ -90,6 +120,7 @@ def main():
     check = "--check" in sys.argv
     skills = [read_skill(f) for f in sorted(SKILLS.iterdir()) if (f / "SKILL.md").exists()]
     games = [s for s in skills if s["name"] not in NOT_GAMES]
+    check_sound(games)
     create = next(s for s in skills if s["name"] == "create-game")
     menu = "".join("%d. **%s** `/%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])
                    for i, g in enumerate(games, 1))
@@ -104,6 +135,13 @@ def main():
             if check:
                 raise SystemExit("%s is out of date: run python3 tools/build.py" % path.name)
             path.write_text(new, encoding="utf-8")
+    for name, content in codex_plugin().items():
+        path = ROOT / ".codex-plugin" / name
+        if not path.exists() or path.read_text(encoding="utf-8") != content:
+            if check:
+                raise SystemExit(".codex-plugin/%s is out of date: run python3 tools/build.py" % name)
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(content, encoding="utf-8")
     for name, files in (("claude-plugin.zip", claude_plugin()), ("chatgpt-skill.zip", chatgpt_skill(games, create))):
         path, new = DOWNLOADS / name, make_zip(files)
         if not path.exists() or path.read_bytes() != new:

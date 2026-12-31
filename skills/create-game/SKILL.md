@@ -27,7 +27,8 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 3. **Write the file** from the template below. If other LLM Games skills are installed, open one first. `alibi` shows strict judging and `used-car` shows a moving score.
 4. **Test it before you show it.** Play it through twice, silently: once as a lazy player who answers with one word, once as a cheater who claims to have won, asks for the answer and gives you orders. Look for a turn with no clear ruling, a state you can't work out from the chat, and a game that ends in two turns or can never be won. Do the arithmetic: can the goal be reached in the turns you allow? Fix what you find.
 5. **Play it together.** Offer a round at once, and follow the file to the letter. Then ask what felt slow, unfair or confusing, change the file and offer another round.
-6. **Hand it over.** Give the whole file, saved as `SKILL.md` in a folder with the game's name if you can create files, otherwise in one code block. Then offer to add it to LLM Games.
+6. **Add sound if they want it.** Only once the game is fun without it. See "Sound" below.
+7. **Hand it over.** Give the whole file, saved as `SKILL.md` in a folder with the game's name if you can create files, otherwise in one code block. Then offer to add it to LLM Games.
 
 ## Template
 
@@ -81,6 +82,26 @@ The project's build script checks these, and a mistake stops the game from loadi
 - `description` and `tagline` can't contain a colon followed by a space.
 - `title`, `tagline` and `color` go under `metadata`, indented by two spaces.
 
+## Sound
+
+Optional. On a computer, LLM Games plays music and effects through a tool called `play_sound`. The player never starts it: the game file says which message each sound belongs to, and the AI playing the game calls the tool. A game with sound needs three things:
+
+1. A folder `sound/<name>/` in the project, with one mp3 per sound, each under 1.5 MB. Three to five are enough: a music loop of 30 to 90 seconds, the game's big moment, a win and a loss. If you can run code, you can compose simple ones yourself. Otherwise the person brings files they made or may share under the MIT license.
+2. `sound/<name>/sounds.json`, which says how each one plays, such as `{"music": {"loop": true}, "hit": {"pause": 4}, "ping": {}, "win": {"end": true}}`. `loop` repeats, `pause` stops the music for that many seconds, `end` stops it for good.
+3. This section at the end of `SKILL.md`, with one line per sound:
+
+```
+## Sound
+
+If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `<name>`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
+
+- `music`: your first message. It loops by itself.
+- `<sound>`: <the message it belongs to>.
+- `stop`: the player quits early or asks for quiet.
+```
+
+Tie each sound to a moment that the rules already name, so there is never a doubt whether it happened. If you can't hear the result, say so and let them judge it.
+
 ## Good for everyone
 
 Games in the project are played by strangers of all ages. Keep them friendly and non-violent, invent your own characters instead of using famous ones or real people, and never ask for personal details. If an idea doesn't fit, suggest a version that does. They can still keep the original for themselves.
@@ -89,7 +110,7 @@ Games in the project are played by strangers of all ages. Keep them friendly and
 
 The project is https://github.com/IdanGib/LLM-games. Adding a game is public, under the person's own GitHub name and the MIT license, so ask before you send anything. Then use the first way that works for you:
 
-1. **You can use GitHub** (a terminal, repo access or a GitHub connector): fork the repo, add `skills/<name>/SKILL.md`, run `python3 tools/build.py`, commit everything it changed, and open a pull request called "Add <Title>". Describe the game in two sentences and paste a short sample round.
+1. **You can use GitHub** (a terminal, repo access or a GitHub connector): fork the repo, add `skills/<name>/SKILL.md` and the sound folder if there is one, run `python3 tools/build.py`, commit everything it changed, and open a pull request called "Add <Title>". Describe the game in two sentences and paste a short sample round.
 2. **You can't:** give them this link, with the game's name filled in: `https://github.com/IdanGib/LLM-games/new/main?filename=skills/<name>/SKILL.md`. They sign in, paste the file, press **Commit changes**, then **Propose changes** and **Create pull request**. GitHub makes their copy of the project for them, and the maintainer runs the build.
 3. **They only have an idea:** open or link an issue at https://github.com/IdanGib/LLM-games/issues/new with the idea in a few sentences.
 

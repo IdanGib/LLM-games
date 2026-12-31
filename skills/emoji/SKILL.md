@@ -46,3 +46,14 @@ After each round, start the next one in the same message.
 After round 5, announce the winner in one line. On a tie, play one more round with your puzzle, and a right answer wins it for the player. Then write a result to share: the best emojis of the game, without the answer, and the final score. Offer a rematch.
 
 If the player wants to stop early, stop at once: give the score so far and the result to share, with no pressure to go on.
+
+## Sound
+
+If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `emoji`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
+
+- `music`: your first message, and the start of a rematch. It loops by itself.
+- `right`: someone guesses a puzzle, you or the player.
+- `wrong`: a guess is wrong, yours or theirs.
+- `win`: the player wins the duel.
+- `lose`: you win the duel.
+- `stop`: the player quits early or asks for quiet.

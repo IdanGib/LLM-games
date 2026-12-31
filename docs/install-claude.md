@@ -1,5 +1,7 @@
 # Install in Claude
 
+One install gives you every game and its sound.
+
 ## Claude app (web or desktop)
 
 1. Open [claude.ai/plugins](https://claude.ai/plugins).
@@ -15,6 +17,10 @@ On a Team or Enterprise plan, an owner may have to allow plugins first.
 ### Without GitHub
 
 Download [claude-plugin.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/claude-plugin.zip). Then choose **Add**, **Upload plugin**, and select the file.
+
+### Sound
+
+The games play music and effects by themselves in the Claude desktop app on a Mac or Windows computer. The first time, Claude may ask whether the game can use `play_sound`. Choose to always allow it. On the web and on phones the games play without sound. [More about sound](sound.md)
 
 ## Claude Code
 

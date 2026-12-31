@@ -1,6 +1,6 @@
 # LLM Games
 
-Small, silly games you play by chatting with an AI. Install once, open the games menu, and pick one.
+Small, silly games you play by chatting with an AI. One install gives you every game.
 
 **[See the games](https://idangib.github.io/LLM-games/)**
 
@@ -17,13 +17,32 @@ You can play in any language the AI speaks, Hebrew included.
 
 ## Install
 
-| Platform | Status |
-| --- | --- |
-| Claude (web, desktop, Claude Code) | Ready: [install guide](docs/install-claude.md) |
-| ChatGPT (web, desktop) and Codex | Ready: [install guide](docs/install-chatgpt.md) |
-| Gemini and others | Planned |
+Once per app. You get every game, and new games come with updates.
 
-You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Codex.
+**Claude:** open [claude.ai/plugins](https://claude.ai/plugins), choose **Add**, **Add marketplace**, enter `IdanGib/LLM-games` and add **llm-games**. Then type `/games` in a new chat. ([full guide](docs/install-claude.md))
+
+**Claude Code:** one line, then `/games` in a new session.
+
+```
+/plugin install llm-games --marketplace IdanGib/LLM-games
+```
+
+**ChatGPT:** download [chatgpt-skill.zip](https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip) and upload it under **Plugins**, **Skills**, **Add**. Then type `@games` in a new chat. ([full guide, with the desktop app](docs/install-chatgpt.md))
+
+**Codex:** two lines, then `$games` in a new session.
+
+```
+codex plugin marketplace add IdanGib/LLM-games
+codex plugin add llm-games@idangib
+```
+
+Gemini and others are planned.
+
+To skip the menu, start a game by its name: `/emoji` in Claude, `@games emoji` in ChatGPT, `$emoji` in Codex.
+
+## Sound
+
+On a computer, the games play their own music and effects in the Claude desktop app, Claude Code and Codex. It comes with the install and starts by itself. On the web and on phones the games play without it. [More about sound](docs/sound.md)
 
 ## Add a game
 
@@ -35,7 +54,8 @@ You start a game with `/emoji` in Claude, `@emoji` in ChatGPT and `$emoji` in Co
 2. Fill in `name`, `description`, and `title`, `tagline` and `color` under `metadata`. The menu and the website are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
-4. Open a pull request. The maintainer raises `version` in `.claude-plugin/plugin.json`, so that installed copies update.
+4. If you like, [add sound](docs/sound.md#add-sound-to-your-game).
+5. Open a pull request. The maintainer raises `version` in `.claude-plugin/plugin.json`, so that installed copies update.
 
 What makes a game work in a chat:
 
@@ -48,7 +68,9 @@ What makes a game work in a chat:
 
 ```
 .claude-plugin/   Claude plugin and marketplace files
+.codex-plugin/    the same plugin for Codex, written by tools/build.py
 skills/           the games, the menu and create-game
+sound/            music and effects, and the small program that plays them
 downloads/        ready-made files to upload, written by tools/build.py
 tools/            the build script and the text of the ChatGPT skill
 docs/             the website and the install guides

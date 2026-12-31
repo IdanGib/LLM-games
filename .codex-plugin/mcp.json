@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sound": {
+      "command": "node",
+      "args": [
+        "sound/server.js"
+      ],
+      "cwd": "."
+    }
+  }
+}

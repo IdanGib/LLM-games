@@ -1,5 +1,7 @@
 # Install in ChatGPT
 
+One install gives you every game.
+
 OpenAI is still rolling skills out to personal accounts. If you don't see the **Skills** tab on the web, use the desktop app.
 
 In ChatGPT you start a skill with `@`, not `/`.

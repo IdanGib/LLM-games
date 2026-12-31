@@ -36,3 +36,13 @@ A guess ("Is it a penguin?") counts as a question. Guess early when you are fair
 - **20 questions used:** ask what it was. Then admit defeat in style. If one of their answers pointed you the wrong way, quote it and complain about it like a bad loser.
 
 Finish with the score, such as "Mind Reader 1, You 0", keep it across rounds, and offer another round. If the player wants to stop early, give the score and stop at once.
+
+## Sound
+
+If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `mindreader`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.
+
+- `music`: your first message, and the start of another round. It loops by itself.
+- `guess`: your question names one concrete thing, such as "Is it a penguin?"
+- `gotit`: you guessed it.
+- `stumped`: 20 questions are used and you didn't.
+- `stop`: the player quits early or asks for quiet.

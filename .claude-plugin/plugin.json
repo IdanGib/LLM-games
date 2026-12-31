@@ -1,6 +1,6 @@
 {
   "name": "llm-games",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Games you play by chatting with the AI. Start with games to see the list, or start one directly, such as emoji.",
   "author": { "name": "IdanGib", "url": "https://github.com/IdanGib" },
   "homepage": "https://idangib.github.io/LLM-games/",
