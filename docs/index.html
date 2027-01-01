@@ -51,15 +51,19 @@
   <div>
     <div class="lg-tabs" role="tablist" aria-label="Your chat app">
       <button class="lg-tab" role="tab" id="tab-claude" aria-controls="claude" aria-selected="true">Claude</button>
+      <button class="lg-tab" role="tab" id="tab-claude-code" aria-controls="claude-code" aria-selected="false" tabindex="-1">Claude Code</button>
       <button class="lg-tab" role="tab" id="tab-chatgpt" aria-controls="chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
       <button class="lg-tab" role="tab" id="tab-codex" aria-controls="codex" aria-selected="false" tabindex="-1">Codex</button>
     </div>
     <div class="lg-panel" role="tabpanel" id="claude" aria-labelledby="tab-claude">
       <ol><li>Open <a href="https://claude.ai/plugins">claude.ai/plugins</a> and choose Add, then Add marketplace.</li><li>Enter <span class="inline">IdanGib/LLM-games</span></li><li>Find llm-games in the list and add it too.</li><li>Start a new chat and type <span class="inline">/llm-games:games</span></li></ol>
       <p>In the desktop app, the games also play their own music and effects.</p>
-      <p>In Claude Code, one line does it:</p>
-      <div class="lg-command"><code>/plugin install llm-games --marketplace IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
       <p><a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-claude.md">Full Claude guide</a></p>
+    </div>
+    <div class="lg-panel" role="tabpanel" id="claude-code" aria-labelledby="tab-claude-code" hidden>
+      <ol><li>Run this line in a session.</li><li>Start a new session and type <span class="inline">/llm-games:games</span></li></ol>
+      <div class="lg-command"><code>/plugin install llm-games --marketplace IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
+      <p><a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-claude.md#claude-code">Full Claude Code guide</a></p>
     </div>
     <div class="lg-panel" role="tabpanel" id="chatgpt" aria-labelledby="tab-chatgpt" hidden>
       <ol><li><a href="https://github.com/IdanGib/LLM-games/raw/main/downloads/chatgpt-skill.zip">Download the games file</a>. Don't unzip it.</li><li>In ChatGPT, open Plugins, then Skills. Choose Add and upload the file.</li><li>Start a new chat, type <span class="inline">@</span> and pick llm-games.</li></ol>
@@ -69,6 +73,7 @@
       <ol><li>Run these two commands in a terminal.</li><li>Start a new session and type <span class="inline">$llm-games:games</span></li></ol>
       <div class="lg-command"><code>codex plugin marketplace add IdanGib/LLM-games</code><button class="lg-copy" type="button">Copy</button></div>
       <div class="lg-command"><code>codex plugin add llm-games@idangib</code><button class="lg-copy" type="button">Copy</button></div>
+      <p><a href="https://github.com/IdanGib/LLM-games/blob/main/docs/install-chatgpt.md#codex">Full Codex guide</a></p>
     </div>
   </div>
 </section>
