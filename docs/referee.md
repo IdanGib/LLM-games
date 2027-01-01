@@ -6,7 +6,7 @@ An AI can't roll fair dice, can quietly change a secret, and forgets the score w
 - **Fair.** The AI gets its secret before the round starts, so it can't change the answer later.
 - **It remembers.** Wins and best scores stay for your next chat.
 
-There is nothing to start and nothing extra to install.
+There is nothing to start.
 
 ## Where it works
 
@@ -43,7 +43,7 @@ Optional. Finish the game first, and make sure it also works without the referee
 
    - `cards`: the piles. Each round gets one card from every pile, or as many as `deal` says. Add enough for at least 3 rounds, and 20 or more to keep it fresh.
    - `secret`: the cards reach the AI in Base64, so that the player doesn't read them by accident.
-   - `best`: keep a best score, `lowest` or `highest`.
+   - `best`: keep a best score, `lowest` or `highest`. A score is a plain number, 0 or more.
 
    All of them are optional. With only `{}`, the referee counts wins.
 2. **Say what it means.** Add a `## Referee` section to `skills/<game>/SKILL.md`, before `## Sound`:

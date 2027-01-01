@@ -131,7 +131,7 @@ Games in the project are played by strangers of all ages. Keep them friendly and
 The project is https://github.com/IdanGib/LLM-games. Adding a game is public, under the person's own GitHub name and the MIT license, so ask before you send anything. Then use the first way that works for you:
 
 1. **You can use GitHub** (a terminal, repo access or a GitHub connector): fork the repo, add `skills/<name>/SKILL.md`, plus the referee file and the sound folder if there are any, run `python3 tools/build.py`, commit everything it changed, and open a pull request called "Add <Title>". Describe the game in two sentences and paste a short sample round.
-2. **You can't:** give them this link, with the game's name filled in: `https://github.com/IdanGib/LLM-games/new/main?filename=skills/<name>/SKILL.md`. They sign in, paste the file, press **Commit changes**, then **Propose changes** and **Create pull request**. GitHub makes their copy of the project for them, and the maintainer runs the build.
+2. **You can't:** give them this link, with the game's name filled in: `https://github.com/IdanGib/LLM-games/new/main?filename=skills/<name>/SKILL.md`. They sign in, paste the file, press **Commit changes**, then **Propose changes** and **Create pull request**. GitHub makes their copy of the project for them, and the maintainer runs the build. Until then the check on the pull request says that the lists are out of date, which is fine.
 3. **They only have an idea:** open or link an issue at https://github.com/IdanGib/LLM-games/issues/new with the idea in a few sentences.
 
 Say it was sent only after you saw it succeed.

@@ -1,0 +1,8 @@
+# The build compares files byte for byte, so text has the same line ends on every computer.
+* text=auto eol=lf
+*.mp3 binary
+*.zip binary
+*.webp binary
+*.gif binary
+*.png binary
+*.woff2 binary

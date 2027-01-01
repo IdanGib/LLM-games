@@ -1,0 +1,21 @@
+# What players install is plugins/ and downloads/, which tools/build.py writes.
+# This makes sure that they were made from the files in this repo and that the two small programs work.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The games are valid, and plugins/ and downloads/ are up to date
+        run: python3 tools/build.py --check
+      - name: The referee and the sound work
+        run: node --test tests/servers.test.js

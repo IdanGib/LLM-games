@@ -8,8 +8,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "1.1.0";
-const QUIET_AFTER = 15 * 60 * 1000; // music never plays on after a game that was left open
+const VERSION = "1.1.1";
+const QUIET_AFTER = 15 * 60 * 1000; // music never plays on after a game that was left open. The game's next sound brings it back
 const SKILLS = path.join(__dirname, "..", "skills");
 
 const SETTINGS = path.join(os.homedir(), ".llm-games.json"); // only the volume, so that it lasts between games
@@ -22,6 +22,9 @@ try {
 
 const running = new Set();
 let music = null; // { game, name, child } while a loop is on
+let paused = null; // the music that a pause interrupted
+let resumeAt = 0; // when that pause is over
+let asleep = null; // the music that stopped after QUIET_AFTER
 let timers = [];
 
 const fileOf = (game, name) => path.join(__dirname, game, name + ".mp3");
@@ -101,11 +104,24 @@ function silence() {
   for (const child of [...running]) { running.delete(child); child.kill(); }
 }
 
+// The game was left open: quiet now, and its next sound brings the music back.
+function sleep() {
+  const old = music ?? paused;
+  silence();
+  paused = null;
+  asleep = old;
+}
+
 function loop(game, name) {
+  paused = null;
   stopMusic();
   const now = { game, name, child: null };
   music = now;
-  const again = (ok) => { if (ok && music === now) now.child = start(fileOf(game, name), games[game].sounds[name].volume ?? 0.5, again); };
+  const again = (ok) => {
+    if (music !== now) return;
+    if (!ok) { music = null; return; } // the player failed, so the next call tries again
+    now.child = start(fileOf(game, name), games[game].sounds[name].volume ?? 0.5, again);
+  };
   again(true);
 }
 
@@ -115,31 +131,36 @@ function play({ game, sound, volume: wanted }) {
     volume = Math.min(100, Math.max(0, wanted)) / 100;
     try { fs.writeFileSync(SETTINGS, JSON.stringify({ volume: Math.round(volume * 100) }) + "\n"); } catch { /* it still changes for now */ }
   }
-  const back = music; // the music to return to, also when a sound cuts in twice
-  if (sound === "stop") { silence(); return "Quiet now."; }
-  const how = games[game]?.sounds[sound];
+  if (sound === "stop") { silence(); paused = asleep = null; return "Quiet now."; }
+  const how = Object.hasOwn(games, game ?? "") && Object.hasOwn(games[game].sounds, sound ?? "") ? games[game].sounds[sound] : null;
   if (!how) return null;
+  const woken = asleep?.game === game && !how.loop && !how.end ? asleep : null;
+  asleep = null;
   clearTimers();
-  wait(QUIET_AFTER, silence);
+  wait(QUIET_AFTER, sleep);
   if (how.loop) {
-    if (back?.game === game && back.name === sound && !louder) return "Already playing.";
+    if (music?.game === game && music.name === sound && !louder) return "Already playing.";
+    paused = null;
     if (how.intro && !louder) {
       silence();
-      wait(QUIET_AFTER, silence);
+      wait(QUIET_AFTER, sleep);
       start(fileOf(game, how.intro), 0.9);
       wait(700, () => loop(game, sound));
     } else loop(game, sound);
     return "Playing.";
   }
+  if (woken && !how.pause) loop(woken.game, woken.name);
+  const back = music ?? woken; // the music to return to, also when a sound cuts in twice
   if (how.pause || how.end) stopMusic();
   start(fileOf(game, sound), how.volume ?? 0.95);
-  if (how.pause) wait(how.pause * 1000, () => resume(back ?? paused));
-  paused = how.pause ? back ?? paused : null;
+  if (how.end) paused = null;
+  if (how.pause) { paused = back ?? paused; resumeAt = Date.now() + how.pause * 1000; }
+  if (paused) wait(Math.max(0, resumeAt - Date.now()), resume); // another sound inside the pause doesn't cancel the return
   return "Playing.";
 }
 
-let paused = null; // the music that a pause interrupted
-function resume(old) {
+function resume() {
+  const old = paused;
   paused = null;
   if (old) loop(old.game, old.name);
 }
@@ -194,7 +215,7 @@ process.stdin.on("data", (chunk) => {
     if (!line.trim()) continue;
     let message;
     try { message = JSON.parse(line); } catch { send({ id: null, error: { code: -32700, message: "Invalid JSON" } }); continue; }
-    try { handle(message); } catch (error) { if (message.id !== undefined) send({ id: message.id, error: { code: -32603, message: String(error.message) } }); }
+    try { handle(message); } catch (error) { if (message?.id !== undefined) send({ id: message.id, error: { code: -32603, message: String(error.message) } }); }
   }
 });
 process.stdin.on("end", () => process.exit(0));
