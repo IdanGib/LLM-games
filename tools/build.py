@@ -89,6 +89,17 @@ def full_game(game, sound=True):
     return text.replace("{name}", game["name"]).replace("{status}", game["status"])
 
 
+def commands():
+    """One skill per command. What each one does is written once, under "### Commands" in core/session.md."""
+    section = (CORE / "session.md").read_text(encoding="utf-8").split("### Commands\n")[1]
+    template = (CORE / "command.md").read_text(encoding="utf-8")
+    found = {}
+    for name, rule in re.findall(r"^- \*\*([a-z]+):\*\* (.+)$", section, re.M):
+        text = template.replace("{command}", name).replace("{title}", name.capitalize())
+        found[name] = text.replace("{summary}", rule.split(". ")[0].rstrip(".")).replace("{rule}", rule)
+    return found
+
+
 def sticker(game):
     """One game on the website. The picture is docs/site/<game>.webp, or the mascot."""
     art = game["name"] if (ROOT / "docs" / "site" / (game["name"] + ".webp")).exists() else "mascot"
@@ -103,8 +114,7 @@ def as_json(content):
 
 
 def plugin(app, games):
-    """All games and their sound for one app. Each app gets a folder of its own, with nothing in it but the plugin:
-    claude.ai refuses a plugin that also holds another app's plugin.json."""
+    """All games, the commands and the sound for one app. Each app has a folder of its own, so none reads another's settings."""
     manifest = json.loads((ROOT / "tools" / "plugin.json").read_text(encoding="utf-8"))
     if app == "claude":
         files = {".claude-plugin/plugin.json": as_json(manifest),
@@ -118,8 +128,11 @@ def plugin(app, games):
     files.update((p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in paths)
     files["README.md"] = files.pop("tools/plugin-readme.md")
     files.update(("skills/%s/SKILL.md" % g["name"], (g["head"] + "\n" + full_game(g)).encode("utf-8")) for g in games)
+    files.update(("skills/%s/SKILL.md" % name, text.encode("utf-8")) for name, text in commands().items())
     if app == "codex":  # Codex starts a skill with $, and the ChatGPT desktop app with @
-        menu = files["skills/games/SKILL.md"].decode("utf-8").replace("`/llm-games:", "`$llm-games:")
+        for name in [n for n in files if n.endswith("SKILL.md")]:
+            files[name] = files[name].decode("utf-8").replace("`/llm-games:", "`$llm-games:").encode("utf-8")
+        menu = files["skills/games/SKILL.md"].decode("utf-8")
         files["skills/games/SKILL.md"] = menu.replace("Keep the commands exactly as they are.", "Keep the commands as they are, but in the ChatGPT app start them with `@`.").encode("utf-8")
     return files
 
@@ -148,7 +161,9 @@ def chatgpt_skill(games, create):
     text = text.replace("{files}", "".join(
         "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
     files = {"llm-games/SKILL.md": text, "llm-games/create-game.md": create["body"]}
-    files.update(("llm-games/games/%s.md" % g["name"], full_game(g, sound=False)) for g in games)
+    for g in games:  # no separate skills here, so the player writes the word, or @llm-games and the word
+        text = full_game(g, sound=False).replace("`/llm-games: ", "`").replace("`/llm-games:pause`", "`@llm-games pause`")
+        files["llm-games/games/%s.md" % g["name"]] = text
     return {name: content.encode("utf-8") for name, content in files.items()}
 
 
@@ -167,6 +182,9 @@ def main():
     check = "--check" in sys.argv
     skills = [read_skill(f) for f in sorted(SKILLS.iterdir()) if (f / "SKILL.md").exists()]
     games = [s for s in skills if s["name"] not in NOT_GAMES]
+    clash = {g["name"] for g in games} & set(commands())
+    if clash:
+        raise SystemExit("%s is the name of a command, so a game can't use it" % ", ".join(sorted(clash)))
     check_sound(games)
     create = next(s for s in skills if s["name"] == "create-game")
     menu = "".join("%d. **%s** `/llm-games:%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])

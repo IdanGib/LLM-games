@@ -22,7 +22,7 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 
 ## Two layers
 
-**The project** gives every game the same frame: the status bar, the menu (pause, continue, restart, stop), the rule that every message is a move while the game runs, and the sound tool. The build script adds it to each game.
+**The project** gives every game the same frame: the status bar, the commands (pause, continue, reset, stop, exit), the rule that every message is a move while the game runs, and the sound tool. The build script adds it to each game.
 
 **A game file** holds only what is special about that game. Never write about pausing, stopping, starting over or players who give orders. To play a test round, use the `Session` section at the end of an installed game, such as `alibi`.
 
@@ -83,7 +83,7 @@ What makes the difference is step 1 of the turn. "Decide if the answer is good" 
 
 The project's build script checks these, and a mistake stops the game from loading:
 
-- `name` is the folder's name and what people type after `/`. Lowercase letters, numbers and hyphens only, short enough for a phone, and never containing "claude" or "anthropic". Taken: `games`, `create-game`, `alibi`, `emoji`, `mindreader`, `used-car`. New games may have been added, so check the repo if you can.
+- `name` is the folder's name and what people type after `/`. Lowercase letters, numbers and hyphens only, short enough for a phone, and never containing "claude" or "anthropic". Taken: `games`, `create-game`, `pause`, `continue`, `reset`, `stop`, `exit`, `alibi`, `emoji`, `mindreader`, `used-car`. New games may have been added, so check the repo if you can.
 - `description` and `tagline` can't contain a colon followed by a space.
 - `title`, `tagline`, `color` and `status` go under `metadata`, indented by two spaces. `status` is 60 characters at most and is all the AI has to go on, so the round must be playable from it and the messages above it.
 

@@ -153,7 +153,7 @@ const tool = {
     "whenever one of the moments below happens, call this tool first and then write your message, so that both land together. One call per moment. " +
     "Never ask about the sound, announce it or mention it, and carry on normally if it doesn't work.\n\n" +
     Object.entries(games).map(([id, g]) => `${g.title} (game: "${id}")\n${g.moments.join("\n")}`).join("\n\n") +
-    "\n\nIn every game, `stop` ends all sound: use it when the game pauses, when it ends without a sound of its own, and when the player asks for quiet. After a request for quiet, play nothing more in that game.",
+    "\n\nIn every game, `stop` ends all sound: use it when the game is paused, stopped or left, when it ends without a sound of its own, and when the player asks for quiet. After a request for quiet, play nothing more in that game.",
   inputSchema: {
     type: "object",
     properties: {

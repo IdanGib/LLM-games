@@ -46,9 +46,19 @@ Every message ends with the same bar:
 
 > `llm-games:alibi | Question 3/8 | Strikes 1/3`
 >
-> `pause | restart | stop`
+> `/llm-games: pause | reset | stop | exit`
 
-While a game runs, everything you write is part of it. To step out, write one of the words in the bar and nothing else. After a pause you can chat normally, and `continue` brings the game back.
+While a game runs, everything you write is part of it. To step out, use a command:
+
+| Command | What it does |
+| --- | --- |
+| `/llm-games:pause` | Pauses, so you can chat normally |
+| `/llm-games:continue` | Goes on from the same point |
+| `/llm-games:reset` | Starts a new round from zero |
+| `/llm-games:stop` | Ends the round and shows the result so far |
+| `/llm-games:exit` | Leaves at once, with no result |
+
+Type `/llm-games` to see them in a list, or write only the word, such as `pause`. In Codex they start with `$` instead of `/`. In ChatGPT, write the word.
 
 ## Sound
 
@@ -60,7 +70,7 @@ On a computer, the games play their own music and effects in the Claude desktop 
 
 **By hand:**
 
-1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the menu and pausing come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
+1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the commands and the sound rules come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
 2. Fill in `name`, `description`, and `title`, `tagline`, `color` and `status` under `metadata`. The menu, the website and the bar are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page, the plugins and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
@@ -79,7 +89,7 @@ What makes a game work in a chat:
 There are two layers. `core/` is the console: the rules that every game shares. Each file in `skills/` is one game and nothing else. The build joins them.
 
 ```
-core/             the bar, the menu words, pausing and sound, written once
+core/             the bar, the commands and sound, written once
 skills/           the games, the menu and create-game
 sound/            music and effects, and the small program that plays them
 plugins/          what Claude and Codex install, written by tools/build.py

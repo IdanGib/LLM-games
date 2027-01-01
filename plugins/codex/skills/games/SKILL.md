@@ -14,7 +14,7 @@ Show this list and the two lines under it, translated into the player's language
 4. **Used Car** `$llm-games:used-car`: Talk the seller down to half the price. He has an answer for everything.
 <!-- GAMES:END -->
 
-- **In a game:** `pause`, `continue`, `restart`, `stop`. For the sound: `quieter`, `louder`, `no sound`.
+- **In a game:** `$llm-games:pause`, `continue`, `reset`, `stop`, `exit`. You can also write only the word. For the sound, write `quieter`, `louder` or `no sound`.
 - **Make your own:** `$llm-games:create-game`
 
 Then ask which one they want. Add nothing else: no rules and no tips.

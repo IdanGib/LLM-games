@@ -12,7 +12,7 @@ In Claude, open the Plugins page, add the marketplace `IdanGib/LLM-games`, then 
 
 ## Play
 
-Type `/llm-games:games` in Claude or `$llm-games:games` in Codex to see the list and pick one, or start a game by its name, such as `/llm-games:alibi`. While a game runs, everything you write is part of it. To step out, write `pause`, `restart` or `stop`. To make a game of your own, start `create-game` and describe your idea.
+Type `/llm-games:games` in Claude or `$llm-games:games` in Codex to see the list and pick one, or start a game by its name, such as `/llm-games:alibi`. While a game runs, everything you write is part of it. To step out, use `/llm-games:pause`, `continue`, `reset`, `stop` or `exit`, or write only the word. To make a game of your own, start `create-game` and describe your idea.
 
 On a computer, the games also play their own music and effects. They start by themselves, and you can say "quieter" or "no sound" at any time.
 
