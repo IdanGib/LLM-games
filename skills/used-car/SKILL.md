@@ -45,6 +45,12 @@ Stay under 50 words a turn.
 
 Then write a receipt to share: the car, everything that turned out to be wrong with it, the price they got, and how much they saved. Keep the best price across rounds as the record to beat.
 
+## Referee
+
+- `cards`: the car, its color and three odd details. Start with one detail and let the others slip later.
+- `won`: the price reaches the goal.
+- `score`: the last price, unless they walked away.
+
 ## Sound
 
 - `drop`: the price goes down.

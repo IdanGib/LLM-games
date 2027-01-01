@@ -1,5 +1,11 @@
 {
   "mcpServers": {
+    "referee": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/referee/server.js"
+      ]
+    },
     "sound": {
       "command": "node",
       "args": [

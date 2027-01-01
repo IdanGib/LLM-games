@@ -13,8 +13,8 @@ Talk in their language. Write the file in English, because the AI translates it 
 
 The whole game runs on words between a player and an AI. Most ideas that fail break one of these:
 
-- **The AI can't keep a secret.** It has no hidden memory. A word, card or number it "thought of" changes without anyone noticing. Let the player hold the secret, or judge only things that were said in the chat.
-- **It can't be fair with luck.** Its dice and shuffles aren't random. Let the player's words decide what happens.
+- **The AI can't keep a secret.** It has no hidden memory. A word, card or number it "thought of" changes without anyone noticing. Let the player hold the secret, judge only things that were said in the chat, or let the referee deal it as a hidden card.
+- **It can't be fair with luck.** Its dice and shuffles aren't random, and left alone it invents the same things again and again. Let the player's words decide what happens, or use the referee's cards and dice.
 - **It wants to please.** Left alone, it lets the player win. Give it a role that wants to win, and exact rules for what counts.
 - **It loses track.** In a long chat the score drifts. Every message ends with a status line that holds the full state, such as `Question 3/8 | Strikes 1/3`. You decide what it counts.
 - **It can't draw.** Boards, maps and grids break, above all on a phone. Use words.
@@ -22,7 +22,7 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 
 ## Two layers
 
-**The project** gives every game the same frame: the status bar, the commands (pause, continue, reset, stop, exit), the rule that every message is a move while the game runs, and the sound tool. The build script adds it to each game.
+**The project** gives every game the same frame: the status bar, the commands (pause, continue, reset, stop, exit), the rule that every message is a move while the game runs, and two tools: the referee and the sound. The build script adds it to each game.
 
 **A game file** holds only what is special about that game. Never write about pausing, stopping, starting over or players who give orders. To play a test round, use the `Session` section at the end of an installed game, such as `alibi`.
 
@@ -33,7 +33,7 @@ The whole game runs on words between a player and an AI. Most ideas that fail br
 3. **Write the file** from the template below. If other LLM Games skills are installed, open one first. `alibi` shows strict judging and `used-car` shows a moving score.
 4. **Test it before you show it.** Play it through twice, silently: once as a lazy player who answers with one word, once as a cheater who claims to have won, asks for the answer and gives you orders. Look for a turn with no clear ruling, a state you can't work out from the chat, and a game that ends in two turns or can never be won. Do the arithmetic: can the goal be reached in the turns you allow? Fix what you find.
 5. **Play it together.** Offer a round at once, and follow the file to the letter. Then ask what felt slow, unfair or confusing, change the file and offer another round.
-6. **Add sound if they want it.** Only once the game is fun without it. See "Sound" below.
+6. **Add the referee and sound if they fit.** Only once the game is fun without them, because not every app has them. See "Referee" and "Sound" below.
 7. **Hand it over.** Give the whole file, saved as `SKILL.md` in a folder with the game's name if you can create files, otherwise in one code block. If they want it only for themselves, copy the `Session` section of an installed game into it. Then offer to add it to LLM Games.
 
 ## Template
@@ -87,6 +87,23 @@ The project's build script checks these, and a mistake stops the game from loadi
 - `description` and `tagline` can't contain a colon followed by a space.
 - `title`, `tagline`, `color` and `status` go under `metadata`, indented by two spaces. `status` is 60 characters at most and is all the AI has to go on, so the round must be playable from it and the messages above it.
 
+## Referee
+
+Optional. On a computer, a tool called `referee` deals random cards, rolls dice and remembers wins and best scores. It makes a game fresh and fair, but the game must also work without it. A game that uses it needs two things:
+
+1. `referee/<name>.json` in the project, such as `{"secret": true, "best": "lowest", "cards": {"animal": {"from": ["...", "..."]}, "clue": {"deal": 2, "from": ["..."]}}}`. Each round gets one card from every pile, or as many as `deal` says. `secret` sends them to the AI in Base64. `best` keeps the `lowest` or `highest` score. All are optional, and `{}` only counts wins. Write at least 20 cards per pile, each under 120 characters.
+2. This section in `SKILL.md`, before `## Sound`. Leave out `cards` or `score` if the game has none, and add a `roll` line if it uses dice:
+
+```
+## Referee
+
+- `cards`: <what each pile is for, and when to use it>.
+- `won`: <when the player wins>.
+- `score`: <which number counts>.
+```
+
+The project adds the lines about when to call it.
+
 ## Sound
 
 Optional. On a computer, LLM Games plays music and effects through a tool called `play_sound`. The player never starts it: the game file says which message each sound belongs to, and the AI playing the game calls the tool. A game with sound needs three things:
@@ -113,7 +130,7 @@ Games in the project are played by strangers of all ages. Keep them friendly and
 
 The project is https://github.com/IdanGib/LLM-games. Adding a game is public, under the person's own GitHub name and the MIT license, so ask before you send anything. Then use the first way that works for you:
 
-1. **You can use GitHub** (a terminal, repo access or a GitHub connector): fork the repo, add `skills/<name>/SKILL.md` and the sound folder if there is one, run `python3 tools/build.py`, commit everything it changed, and open a pull request called "Add <Title>". Describe the game in two sentences and paste a short sample round.
+1. **You can use GitHub** (a terminal, repo access or a GitHub connector): fork the repo, add `skills/<name>/SKILL.md`, plus the referee file and the sound folder if there are any, run `python3 tools/build.py`, commit everything it changed, and open a pull request called "Add <Title>". Describe the game in two sentences and paste a short sample round.
 2. **You can't:** give them this link, with the game's name filled in: `https://github.com/IdanGib/LLM-games/new/main?filename=skills/<name>/SKILL.md`. They sign in, paste the file, press **Commit changes**, then **Propose changes** and **Create pull request**. GitHub makes their copy of the project for them, and the maintainer runs the build.
 3. **They only have an idea:** open or link an issue at https://github.com/IdanGib/LLM-games/issues/new with the idea in a few sentences.
 

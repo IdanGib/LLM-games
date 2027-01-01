@@ -37,6 +37,11 @@ Stay under 80 words a turn.
 
 Give the verdict in one sentence. Then write a five-sentence newspaper story with a headline that reports their whole alibi as fact, using their own details. It should be funny enough to send to a friend.
 
+## Referee
+
+- `cards`: `missing` is the crime. `clue` is the fact that places the suspect near it. Bring the three `evidence` cards one at a time from question 3 on, then invent your own.
+- `won`: the suspect walks free.
+
 ## Sound
 
 - `contradiction`: every message with a **CONTRADICTION**, unless it ends the game.

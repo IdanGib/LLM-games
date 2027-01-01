@@ -17,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CORE = ROOT / "core"  # layer 1: the rules that every game shares
 SKILLS = ROOT / "skills"  # layer 2: the games, plus the menu and create-game
 SOUND = ROOT / "sound"
+REFEREE = ROOT / "referee"
 DOWNLOADS = ROOT / "downloads"
 PLUGINS = ROOT / "plugins"
 NOT_GAMES = ("games", "create-game")  # the menu, and the skill that helps people write games
@@ -48,7 +49,7 @@ def read_skill(folder):
         if not re.search(r"\bX\b", status.replace("$X", "X")) or len(status) > 60 or "`" in status:
             problems.append("a game needs metadata: status, such as Question X/8 | Strikes X/3, 60 characters at most")
         if re.search(r"play_sound|llm-games:|^#+ Session", text, re.M):
-            problems.append("the status bar, the menu and the sound tool come from core/, so leave them out")
+            problems.append("the status bar, the menu and the tools come from core/, so leave them out")
     if fields.setdefault("color", "pink") not in COLORS:
         problems.append("color must be one of " + ", ".join(COLORS))
     if problems:
@@ -58,6 +59,38 @@ def read_skill(folder):
     return fields
 
 
+def section(game, title):
+    """The part of a game file under "## Sound" or "## Referee", or nothing."""
+    found = re.search(r"^## %s\n(.*?)(?=^## |\Z)" % title, game["body"], re.S | re.M)
+    return found[1].strip() if found else ""
+
+
+def check_referee(games):
+    """The referee is optional. referee/<game>.json holds the cards, and the game says what they mean and who won."""
+    for path in sorted(REFEREE.glob("*.json")):
+        game = next((g for g in games if g["name"] == path.stem), None)
+        if not game:
+            raise SystemExit("referee/%s: there is no game with this name" % path.name)
+        settings = json.loads(path.read_text(encoding="utf-8"))
+        said = set(re.findall(r"^- `([\w-]+)`:", section(game, "Referee"), re.M))
+        wanted = {"won"} | ({"cards"} if settings.get("cards") else set()) | ({"score"} if settings.get("best") else set())
+        problems = ["unknown setting %s" % n for n in sorted(set(settings) - {"cards", "secret", "best"})]
+        if settings.get("best") not in (None, "lowest", "highest"):
+            problems.append("best must be lowest or highest")
+        for name, pile in settings.get("cards", {}).items():
+            cards = pile.get("from", [])
+            if len(cards) < 3 * pile.get("deal", 1) or not all(isinstance(c, str) and 0 < len(c) <= 120 for c in cards):
+                problems.append("%s needs cards for at least 3 rounds, 120 characters each at most" % name)
+            problems += ["%s has the card twice: %s" % (name, c) for c in sorted({c for c in cards if cards.count(c) > 1})]
+        problems += ["the game's Referee section doesn't mention `%s`" % n for n in sorted(wanted - said)]
+        problems += ["the game's Referee section mentions `%s`, which the settings don't have" % n for n in sorted(said - wanted - {"roll"})]
+        if problems:
+            raise SystemExit("referee/%s: %s" % (path.name, "; ".join(problems)))
+    for game in games:
+        if section(game, "Referee") and not (REFEREE / (game["name"] + ".json")).exists():
+            raise SystemExit("%s: a game with a Referee section needs referee/%s.json" % (game["name"], game["name"]))
+
+
 def check_sound(games):
     """Sound is optional. sound/<game>/ holds the mp3 files and sounds.json, and the game says when to play them."""
     for folder in sorted(p for p in SOUND.iterdir() if p.is_dir()):
@@ -65,8 +98,7 @@ def check_sound(games):
         if not game:
             raise SystemExit("sound/%s: there is no game with this name" % folder.name)
         settings = json.loads((folder / "sounds.json").read_text(encoding="utf-8"))
-        section = re.search(r"^## Sound\n(.*?)(?=^## |\Z)", game["body"], re.S | re.M)
-        said = set(re.findall(r"^- `([\w-]+)`:", section[1], re.M)) if section else set()
+        said = set(re.findall(r"^- `([\w-]+)`:", section(game, "Sound"), re.M))
         wanted = {name for name, how in settings.items() if not how.get("hidden")} - {"music"}
         problems = ["%s.mp3 is missing" % n for n in settings if not (folder / (n + ".mp3")).exists()]
         problems += ["%s isn't in sounds.json" % f.name for f in sorted(folder.glob("*.mp3")) if f.stem not in settings]
@@ -77,12 +109,14 @@ def check_sound(games):
             raise SystemExit("sound/%s: %s" % (folder.name, "; ".join(problems)))
 
 
-def full_game(game, sound=True):
+def full_game(game, tools=True):
     """What the AI reads: the game's own rules, then the shared ones with this game's name and status filled in."""
-    parts = re.split(r"^## Sound\n", game["body"], flags=re.M)
-    text = parts[0].strip() + "\n\n" + (CORE / "session.md").read_text(encoding="utf-8").strip() + "\n"
-    if sound and len(parts) > 1:
-        moments = parts[1].strip()
+    rules = re.sub(r"^## (Referee|Sound)\n.*?(?=^## |\Z)", "", game["body"], flags=re.S | re.M)
+    text = rules.strip() + "\n\n" + (CORE / "session.md").read_text(encoding="utf-8").strip() + "\n"
+    lines, moments = section(game, "Referee"), section(game, "Sound")
+    if tools and lines:
+        text += "\n" + (CORE / "referee.md").read_text(encoding="utf-8").strip().replace("{lines}", lines) + "\n"
+    if tools and moments:
         if (SOUND / game["name"] / "music.mp3").exists():
             moments = "- `music`: the first message of every round, and after **continue**. It loops by itself.\n" + moments
         text += "\n" + (CORE / "sound.md").read_text(encoding="utf-8").strip().replace("{moments}", moments) + "\n"
@@ -114,17 +148,17 @@ def as_json(content):
 
 
 def plugin(app, games):
-    """All games, the commands and the sound for one app. Each app has a folder of its own, so none reads another's settings."""
+    """All games, the commands, the referee and the sound for one app. Each app has a folder of its own, so none reads another's settings."""
     manifest = json.loads((ROOT / "tools" / "plugin.json").read_text(encoding="utf-8"))
     if app == "claude":
         files = {".claude-plugin/plugin.json": as_json(manifest),
-                 ".mcp.json": as_json({"mcpServers": {"sound": {"command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/sound/server.js"]}}})}
+                 ".mcp.json": as_json({"mcpServers": {name: {"command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/%s/server.js" % name]} for name in ("referee", "sound")}})}
     else:
         manifest.update(skills="./skills/", mcpServers="./.codex-plugin/mcp.json")
         files = {".codex-plugin/plugin.json": as_json(manifest),
-                 ".codex-plugin/mcp.json": as_json({"mcpServers": {"sound": {"command": "node", "args": ["sound/server.js"], "cwd": "."}}})}
+                 ".codex-plugin/mcp.json": as_json({"mcpServers": {name: {"command": "node", "args": [name + "/server.js"], "cwd": "."} for name in ("referee", "sound")}})}
     paths = [ROOT / "LICENSE", ROOT / "tools" / "plugin-readme.md"]
-    paths += [p for top in (SKILLS, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
+    paths += [p for top in (SKILLS, REFEREE, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
     files.update((p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in paths)
     files["README.md"] = files.pop("tools/plugin-readme.md")
     files.update(("skills/%s/SKILL.md" % g["name"], (g["head"] + "\n" + full_game(g)).encode("utf-8")) for g in games)
@@ -153,7 +187,7 @@ def write_plugin(app, files, check):
 
 
 def chatgpt_skill(games, create):
-    """All games in one skill, for apps that take one skill per upload. They can't play sound, so it's left out."""
+    """All games in one skill, for apps that take one skill per upload. They can't run the referee or the sound, so both are left out."""
     text = (ROOT / "tools" / "chatgpt-skill.md").read_text(encoding="utf-8")
     text = text.replace("{titles}", ", ".join(g["title"] for g in games[:-1]) + " and " + games[-1]["title"])
     text = text.replace("{menu}", "".join(
@@ -162,7 +196,7 @@ def chatgpt_skill(games, create):
         "- %s: `games/%s.md`\n" % (g["title"], g["name"]) for g in games))
     files = {"llm-games/SKILL.md": text, "llm-games/create-game.md": create["body"]}
     for g in games:  # no separate skills here, so the player writes the word, or @llm-games and the word
-        text = full_game(g, sound=False).replace("`/llm-games: ", "`").replace("`/llm-games:pause`", "`@llm-games pause`")
+        text = full_game(g, tools=False).replace("`/llm-games: ", "`").replace("`/llm-games:pause`", "`@llm-games pause`")
         files["llm-games/games/%s.md" % g["name"]] = text
     return {name: content.encode("utf-8") for name, content in files.items()}
 
@@ -185,6 +219,7 @@ def main():
     clash = {g["name"] for g in games} & set(commands())
     if clash:
         raise SystemExit("%s is the name of a command, so a game can't use it" % ", ".join(sorted(clash)))
+    check_referee(games)
     check_sound(games)
     create = next(s for s in skills if s["name"] == "create-game")
     menu = "".join("%d. **%s** `/llm-games:%s`: %s\n" % (i, g["title"], g["name"], g["tagline"])

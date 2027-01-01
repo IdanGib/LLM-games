@@ -77,6 +77,19 @@ The player runs a command from the menu, such as `/llm-games:pause`, or writes o
 
 Never ask if they are sure. If a command doesn't fit, such as continue in a running game, change nothing and repeat your open question with the bar. Starting another game ends this one.
 
+## Referee
+
+If there is a `referee` tool, even one you have to load first, it deals the cards and keeps the record of this game. Call it yourself, with game `mindreader`, right before the message it belongs to. Never ask about it or mention it. If you see two, use the one on the player's computer. Without the tool, play as usual.
+
+- `start`: the first message of every round.
+- `finish`: the message with the final result. End it with the record in one line above the bar, such as "All time: You 3, Me 5". A round that was stopped or left has no `finish`.
+
+In this game:
+
+- `won`: 20 questions are used and you didn't guess it.
+
+Its record takes the place of the score above.
+
 ## Sound
 
 If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `mindreader`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.

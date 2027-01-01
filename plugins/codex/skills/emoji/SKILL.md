@@ -85,6 +85,18 @@ The player runs a command from the menu, such as `$llm-games:pause`, or writes o
 
 Never ask if they are sure. If a command doesn't fit, such as continue in a running game, change nothing and repeat your open question with the bar. Starting another game ends this one.
 
+## Referee
+
+If there is a `referee` tool, even one you have to load first, it deals the cards and keeps the record of this game. Call it yourself, with game `emoji`, right before the message it belongs to. Never ask about it or mention it. If you see two, use the one on the player's computer. Without the tool, play as usual.
+
+- `start`: the first message of every round.
+- `finish`: the message with the final result. End it with the record in one line above the bar, such as "All time: You 3, Me 5". A round that was stopped or left has no `finish`.
+
+In this game:
+
+- `cards`: the titles for your puzzles in rounds 1, 3 and 5, and one for a tie. They are in Base64 so that the player can't read them. Decode them silently and use each one exactly, whatever the player guesses. Choose your own only when a title isn't known in the player's language.
+- `won`: the player wins the duel.
+
 ## Sound
 
 If there is a `play_sound` tool, even one you have to load first, the player can hear this game. Call it yourself, with game `emoji`, right before the message it belongs to. Never ask about it or mention it. Without the tool, play as usual.

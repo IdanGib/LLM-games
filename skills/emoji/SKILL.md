@@ -46,6 +46,11 @@ After each round, start the next one in the same message.
 
 After round 5, announce the winner in one line. On a tie, play one more round with your puzzle, and a right answer wins it for the player. Then write a result to share: the best emojis of the game, without the answer, and the final score.
 
+## Referee
+
+- `cards`: the titles for your puzzles in rounds 1, 3 and 5, and one for a tie. They are in Base64 so that the player can't read them. Decode them silently and use each one exactly, whatever the player guesses. Choose your own only when a title isn't known in the player's language.
+- `won`: the player wins the duel.
+
 ## Sound
 
 - `right`: someone guesses a puzzle, you or the player.

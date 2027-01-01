@@ -28,6 +28,8 @@ Download [claude-plugin.zip](https://github.com/IdanGib/LLM-games/raw/main/downl
 
 The games play music and effects by themselves in the Claude desktop app on a Mac or Windows computer. The first time, Claude may ask whether the game can use `play_sound`. Choose to always allow it. On the web and on phones the games play without sound. [More about sound](sound.md)
 
+It may also ask about `referee`, the helper that deals the cards and remembers your scores. Always allow that one too. [More about the referee](referee.md)
+
 ## Claude Code
 
 In a session, one line does it:

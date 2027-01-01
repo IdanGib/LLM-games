@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "referee": {
+      "command": "node",
+      "args": [
+        "referee/server.js"
+      ],
+      "cwd": "."
+    },
     "sound": {
       "command": "node",
       "args": [

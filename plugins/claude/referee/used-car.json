@@ -1,0 +1,88 @@
+{
+  "best": "lowest",
+  "cards": {
+    "car": {
+      "from": [
+        "1979 station wagon",
+        "1981 hatchback",
+        "1983 pickup truck",
+        "1984 minivan",
+        "1986 convertible with no roof",
+        "1987 four-door sedan",
+        "1988 camper van",
+        "1989 coupe",
+        "1990 delivery van",
+        "1991 city car",
+        "1992 off-roader that never left the road",
+        "1993 limousine, shortened",
+        "1994 family sedan",
+        "1995 three-door hatchback",
+        "1996 former taxi",
+        "1997 sports car with a small engine",
+        "1998 minibus",
+        "1999 station wagon",
+        "2001 ice cream van",
+        "2002 former driving school car",
+        "2003 compact car",
+        "2004 bakery van"
+      ]
+    },
+    "color": {
+      "from": [
+        "beige",
+        "mustard yellow",
+        "hospital green",
+        "two different blues",
+        "brown, mostly",
+        "salmon pink",
+        "silver on one side",
+        "faded purple",
+        "toothpaste white",
+        "orange, by accident",
+        "avocado",
+        "gray that used to be red",
+        "turquoise",
+        "burgundy with one yellow door",
+        "cream",
+        "a color the seller calls \"confident\""
+      ]
+    },
+    "detail": {
+      "deal": 3,
+      "from": [
+        "one window opens only when it rains",
+        "the horn plays the first half of a song",
+        "the radio gets one station, and it's weather",
+        "the glove box is locked, and something moves inside",
+        "the seat belt compliments you",
+        "it only turns left without complaining",
+        "the trunk opens when you sneeze",
+        "the clock runs backward",
+        "the back seat is from a cinema",
+        "there are four keys, and none is the right one",
+        "the mirror shows things a little late",
+        "it smells of soup, but only uphill",
+        "the heater works, always",
+        "the fuel gauge shows your mood",
+        "the handbrake is decorative",
+        "it starts on the third try, out of principle",
+        "the wipers clap",
+        "one headlight looks at you",
+        "the previous owner left it twice",
+        "the roof has been signed by someone",
+        "it has a sunroof that came later, with an axe",
+        "the speedometer stops at 40, for safety",
+        "a family of spoons lives under the seat",
+        "it has never been to the sea, and talks about it",
+        "the door is opened from the neighbor's side",
+        "the engine hums when it's nervous",
+        "the spare wheel is a different size, for variety",
+        "the seat only moves forward",
+        "it was repaired by a dentist",
+        "the manual is a love letter",
+        "there is a dent in the shape of a goose",
+        "the ceiling light follows you home"
+      ]
+    }
+  }
+}

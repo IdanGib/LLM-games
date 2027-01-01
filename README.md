@@ -60,9 +60,11 @@ While a game runs, everything you write is part of it. To step out, use a comman
 
 Type `/llm-games` to see them in a list, or write only the word, such as `pause`. In Codex they start with `$` instead of `/`. In ChatGPT, write the word.
 
-## Sound
+## Sound and fair play
 
 On a computer, the games play their own music and effects in the Claude desktop app, Claude Code and Codex. It comes with the install and starts by itself. On the web and on phones the games play without it. [More about sound](docs/sound.md)
+
+A small referee comes along too. It deals a new crime, car or movie every round, and remembers your wins and best scores. [More about the referee](docs/referee.md)
 
 ## Add a game
 
@@ -70,17 +72,17 @@ On a computer, the games play their own music and effects in the Claude desktop 
 
 **By hand:**
 
-1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the commands and the sound rules come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
+1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the commands and the rules for the tools come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
 2. Fill in `name`, `description`, and `title`, `tagline`, `color` and `status` under `metadata`. The menu, the website and the bar are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
 3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page, the plugins and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
-4. If you like, [add sound](docs/sound.md#add-sound-to-your-game).
+4. If you like, [add cards and a record](docs/referee.md#use-it-in-your-game), and [add sound](docs/sound.md#add-sound-to-your-game).
 5. Open a pull request. The maintainer raises `version` in `tools/plugin.json` and runs the build, so that installed copies update.
 
 What makes a game work in a chat:
 
 - **Short messages, no board.** Each turn should fit on a phone screen and be answerable in one line.
-- **No secrets that only the AI knows.** It doesn't remember a word it "thought of". Let the player keep the secret, or put enough in the chat to check the answer.
+- **No secrets that only the AI knows.** It doesn't remember a word it "thought of". Let the player keep the secret, put enough in the chat to check the answer, or let the [referee](docs/referee.md) deal it.
 - **Put the whole state in `status`**, such as `Question X/8 | Strikes X/3`. The AI reads it from its own last message, so it survives a long chat.
 - **Give the AI a reason to beat the player.** Otherwise it lets them win.
 
@@ -89,8 +91,9 @@ What makes a game work in a chat:
 There are two layers. `core/` is the console: the rules that every game shares. Each file in `skills/` is one game and nothing else. The build joins them.
 
 ```
-core/             the bar, the commands and sound, written once
+core/             the bar, the commands and the rules for the tools, written once
 skills/           the games, the menu and create-game
+referee/          the cards of each game, and the small program that deals them and keeps the record
 sound/            music and effects, and the small program that plays them
 plugins/          what Claude and Codex install, written by tools/build.py
 downloads/        ready-made files to upload, written by tools/build.py

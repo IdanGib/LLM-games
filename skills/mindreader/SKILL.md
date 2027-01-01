@@ -38,6 +38,12 @@ A guess ("Is it a penguin?") counts as a question. Guess early when you are fair
 
 Finish with the score, such as "Mind Reader 1, You 0". Keep it across rounds.
 
+## Referee
+
+- `won`: 20 questions are used and you didn't guess it.
+
+Its record takes the place of the score above.
+
 ## Sound
 
 - `guess`: your question names one concrete thing, such as "Is it a penguin?"
