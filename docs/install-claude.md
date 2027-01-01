@@ -49,6 +49,8 @@ Start a new session and type `/llm-games:games`.
 
 In the Claude app, open the Plugins page and select **Check for updates** for the marketplace, or turn on **Sync automatically**.
 
+Don't see the new commands? Start a new chat and type `/llm-games`. A chat that was already open can keep showing the old list.
+
 In Claude Code:
 
 ```
