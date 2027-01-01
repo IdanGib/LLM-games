@@ -114,7 +114,7 @@ section[id] { scroll-margin-top: var(--space-4); }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
 /* The GIF has its own empty margin, so it reaches a little past its column. */
-.demo img { display: block; width: calc(100% + 56px); max-width: 600px; height: auto; margin: -76px -28px -28px; }
+.demo img { display: block; box-sizing: border-box; width: 100%; max-width: 480px; height: auto; margin-inline: auto; border: var(--stroke-sticker) solid var(--outline); border-radius: var(--radius-sticker); outline: var(--stroke-edge) solid var(--sticker-edge); }
 
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 40px; }
 .games .lg-sticker { max-width: none; }
@@ -144,6 +144,5 @@ footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
   .top nav a:not(:last-child) { display: none; }
 }
 @media (max-width: 560px) {
-  .demo img { width: calc(100% + 24px); margin: -36px -12px 0; }
   .lg-command { flex-wrap: wrap; } .lg-command code { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; }
 }
