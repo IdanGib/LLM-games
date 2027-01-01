@@ -44,6 +44,8 @@ def read_skill(folder):
         problems.append("description and tagline can't contain ': '")
     if folder.name not in NOT_GAMES and not (fields.get("title") and fields.get("tagline")):
         problems.append("a game needs metadata: title and tagline")
+    if len(fields.get("title", "")) > 40:
+        problems.append("title is 40 characters at most")
     if folder.name not in NOT_GAMES:
         status = fields.get("status", "")
         if not re.search(r"\bX\b", status.replace("$X", "X")) or len(status) > 60 or "`" in status:
@@ -77,9 +79,14 @@ def check_referee(games):
         problems = ["unknown setting %s" % n for n in sorted(set(settings) - {"cards", "secret", "best"})]
         if settings.get("best") not in (None, "lowest", "highest"):
             problems.append("best must be lowest or highest")
+        if not isinstance(settings.get("secret", False), bool):
+            problems.append("secret must be true or false")
         for name, pile in settings.get("cards", {}).items():
-            cards = pile.get("from", [])
-            if len(cards) < 3 * pile.get("deal", 1) or not all(isinstance(c, str) and 0 < len(c) <= 120 for c in cards):
+            cards, deal = pile.get("from", []), pile.get("deal", 1)
+            if not isinstance(cards, list) or type(deal) is not int or deal < 1:
+                problems.append("%s needs a list of cards in from, and deal must be a whole number, 1 or more" % name)
+                continue
+            if len(cards) < 3 * deal or not all(isinstance(c, str) and 0 < len(c) <= 120 for c in cards):
                 problems.append("%s needs cards for at least 3 rounds, 120 characters each at most" % name)
             problems += ["%s has the card twice: %s" % (name, c) for c in sorted({c for c in cards if cards.count(c) > 1})]
         problems += ["the game's Referee section doesn't mention `%s`" % n for n in sorted(wanted - said)]
@@ -98,9 +105,22 @@ def check_sound(games):
         if not game:
             raise SystemExit("sound/%s: there is no game with this name" % folder.name)
         settings = json.loads((folder / "sounds.json").read_text(encoding="utf-8"))
-        said = set(re.findall(r"^- `([\w-]+)`:", section(game, "Sound"), re.M))
+        if not all(isinstance(how, dict) for how in settings.values()):
+            raise SystemExit("sound/%s: every sound in sounds.json needs its settings in { }" % folder.name)
+        lines = re.findall(r"^- `([\w-]+)`:(.*)$", section(game, "Sound"), re.M)
+        said = {name for name, _ in lines}
         wanted = {name for name, how in settings.items() if not how.get("hidden")} - {"music"}
         problems = ["%s.mp3 is missing" % n for n in settings if not (folder / (n + ".mp3")).exists()]
+        for name, how in settings.items():
+            problems += ["%s has the unknown setting %s" % (name, k) for k in sorted(set(how) - {"loop", "intro", "hidden", "pause", "end", "volume"})]
+            if "intro" in how and how["intro"] not in settings:
+                problems.append("%s starts with %s, which isn't in sounds.json" % (name, how["intro"]))
+            if "pause" in how and not (type(how["pause"]) in (int, float) and 0 < how["pause"] <= 60):
+                problems.append("%s: pause is a number of seconds, 60 at most" % name)
+            if "volume" in how and not (type(how["volume"]) in (int, float) and 0 <= how["volume"] <= 1):
+                problems.append("%s: volume is from 0 to 1" % name)
+        # These lines also go into the description of the play_sound tool, which the AI reads in every chat.
+        problems += ["the Sound line for `%s` is longer than 160 characters" % name for name, rest in lines if len(rest) > 160]
         problems += ["%s isn't in sounds.json" % f.name for f in sorted(folder.glob("*.mp3")) if f.stem not in settings]
         problems += ["%s is larger than 1.5 MB" % f.name for f in sorted(folder.glob("*.mp3")) if f.stat().st_size > 1500000]
         problems += ["the game's Sound section doesn't mention `%s`" % n for n in sorted(wanted - said)]
@@ -207,6 +227,7 @@ def make_zip(files):
     with zipfile.ZipFile(out, "w") as archive:
         for name, content in files.items():
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.create_system = 3  # the same bytes on Windows too
             info.external_attr = 0o644 << 16
             archive.writestr(info, content)
     return out.getvalue()

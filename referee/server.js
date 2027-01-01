@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const RECORDS = path.join(os.homedir(), ".llm-games-records.json"); // wins, best scores and the cards already used
 
 const games = {};
@@ -28,7 +28,7 @@ function readRecords() {
 
 function recordOf(all, game) {
   const old = all[game] ?? {};
-  return { player: count(old.player), ai: count(old.ai), best: Number.isFinite(old.best) ? old.best : null, used: old.used && typeof old.used === "object" ? old.used : {} };
+  return { player: count(old.player), ai: count(old.ai), best: Number.isFinite(old.best) ? old.best : null, open: old.open === true, used: old.used && typeof old.used === "object" ? old.used : {} };
 }
 
 function save(all) {
@@ -53,7 +53,7 @@ function deal(name, { from, deal: wanted = 1 }, used) {
   return dealt;
 }
 
-let counted = {}; // the games whose last round already has a result
+let counted = {}; // the rounds that this program started: true once the round has a result
 
 function start(game) {
   const all = readRecords();
@@ -63,6 +63,7 @@ function start(game) {
   for (const [name, pile] of Object.entries(cards)) {
     for (const card of deal(name, pile, record.used)) lines.push(`${name}: ${secret ? Buffer.from(card).toString("base64") : card}`);
   }
+  record.open = true; // saved, so that a result also counts after this program was restarted
   all[game] = record;
   save(all);
   counted[game] = false;
@@ -76,10 +77,12 @@ function finish(game, won, score) {
   const all = readRecords();
   const record = recordOf(all, game);
   if (counted[game]) return "This round was already counted. " + tally(record);
+  if (counted[game] === undefined && !record.open) return "No round is open, so nothing was counted. " + tally(record);
+  record.open = false;
   record[won ? "player" : "ai"] += 1;
   const { best } = games[game];
   let news = "";
-  if (best && Number.isFinite(score)) {
+  if (best && Number.isFinite(score) && score >= 0 && score <= 1e9) {
     const old = record.best;
     const better = old === null || (best === "lowest" ? score < old : score > old);
     if (better) record.best = score;
@@ -121,7 +124,7 @@ const tool = {
       action: { type: "string", enum: ["start", "finish", "roll"], description: "What the referee should do." },
       game: { type: "string", enum: Object.keys(games), description: "The game being played. Needed for start and finish." },
       won: { type: "boolean", description: "For finish: true if the player won, false if you did." },
-      score: { type: "number", description: "For finish, in games that keep a best score: the player's result as a plain number." },
+      score: { type: "number", minimum: 0, description: "For finish, in games that keep a best score: the player's result as a plain number." },
       dice: { type: "integer", minimum: 1, maximum: 20, description: "For roll: how many dice. Normally 1." },
       sides: { type: "integer", minimum: 2, maximum: 1000, description: "For roll: sides per die. Normally 6." },
     },

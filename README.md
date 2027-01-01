@@ -64,6 +64,8 @@ Type `/llm-games` to see them in a list, or write only the word, such as `pause`
 
 On a computer, the games play their own music and effects in the Claude desktop app, Claude Code and Codex. It comes with the install and starts by itself. On the web and on phones the games play without it. [More about sound](docs/sound.md)
 
+The sound and the referee need [Node.js](https://nodejs.org) on the computer. Without it the games play the same, only quietly and with cards the AI makes up.
+
 A small referee comes along too. It deals a new crime, car or movie every round, and remembers your wins and best scores. [More about the referee](docs/referee.md)
 
 ## Add a game
@@ -75,9 +77,9 @@ A small referee comes along too. It deals a new crime, car or movie every round,
 1. Create `skills/<game>/SKILL.md`. The folder name becomes the command. Write only the game: the bar, the commands and the rules for the tools come from `core/`. Copy `skills/mindreader/SKILL.md` as a starting point.
 2. Fill in `name`, `description`, and `title`, `tagline`, `color` and `status` under `metadata`. The menu, the website and the bar are made from these. `pink` is the only color not used yet, and sharing a color is fine.
    For a character on the website, add a cut-out picture at `docs/site/<game>.webp`. Without one, the game gets the mascot.
-3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page, the plugins and the downloads. If you add the file on github.com, skip this and the maintainer runs it.
+3. Run `python3 tools/build.py`. It checks the game and updates the menu, this page, the plugins and the downloads. If you add the file on github.com, skip this and the maintainer runs it. Until then the check on your pull request says that the lists are out of date, and that's fine.
 4. If you like, [add cards and a record](docs/referee.md#use-it-in-your-game), and [add sound](docs/sound.md#add-sound-to-your-game).
-5. Open a pull request. The maintainer raises `version` in `tools/plugin.json` and runs the build, so that installed copies update.
+5. Open a pull request. A check runs the build and the tests on it, so nothing reaches the players that wasn't made from the files you see. The maintainer raises `version` in `tools/plugin.json` and runs the build, so that installed copies update.
 
 What makes a game work in a chat:
 
@@ -98,6 +100,7 @@ sound/            music and effects, and the small program that plays them
 plugins/          what Claude and Codex install, written by tools/build.py
 downloads/        ready-made files to upload, written by tools/build.py
 tools/            the build script, the version and the text of the ChatGPT skill
+tests/            checks of the two small programs: node --test tests/servers.test.js
 .claude-plugin/   tells Claude where the plugin is
 .agents/          tells Codex where the plugin is
 docs/             the website and the install guides
