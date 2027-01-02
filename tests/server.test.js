@@ -1,28 +1,37 @@
-// Checks of the two small programs, the referee and the sound. No dependencies.
+// Checks of the small program that runs on the player's computer, with its two tools: the referee and the sound.
+// No dependencies.
 //
-//   node --test tests/servers.test.js
+//   node --test tests/server.test.js
 //
 // Nothing here touches your own records or plays a real sound: every test gets an empty home folder,
 // and the sound tests use a pretend player that only writes down what it was asked to play.
-// The sound tests run on Linux only, where the player is found by its name.
+// The tests that need that player run on Linux only, where the player is found by its name.
 const assert = require("node:assert");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { test } = require("node:test");
+const { after, test } = require("node:test");
 
 const ROOT = path.join(__dirname, "..");
 const LINUX = process.platform === "linux";
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), "llm-games-"));
 
-// Start one of the programs and talk to it the way an app does: one JSON message per line.
-function open(file, env) {
-  const child = spawn(process.execPath, [file], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", "inherit"] });
+// A test that fails stops before it closes its program. Those are stopped here, so the run always ends.
+const started = new Set();
+after(() => { for (const child of started) child.kill(); });
+
+// Start the program and talk to it the way an app does: one JSON message per line.
+// With complaints, what the program writes for the app's log is kept for the test and not shown.
+function open(file, env, { complaints = false } = {}) {
+  const child = spawn(process.execPath, [file], { env: { ...process.env, ...env }, stdio: ["pipe", "pipe", complaints ? "pipe" : "inherit"] });
   const waiting = new Map();
   let rest = "";
+  let log = "";
   let id = 0;
+  started.add(child);
+  child.stderr?.setEncoding("utf8").on("data", (chunk) => { log += chunk; });
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (chunk) => {
     const lines = (rest + chunk).split("\n");
@@ -34,6 +43,7 @@ function open(file, env) {
     }
   });
   child.on("exit", () => { // a program that stopped fails the test instead of leaving it waiting
+    started.delete(child);
     for (const done of waiting.values()) done({});
     waiting.clear();
   });
@@ -44,6 +54,8 @@ function open(file, env) {
   });
   return {
     ask,
+    complaints: () => log,
+    tools: async () => (await ask("tools/list")).result.tools,
     raw: (line) => child.stdin.write(line + "\n"),
     call: async (name, args) => {
       const { result } = await ask("tools/call", { name, arguments: args });
@@ -61,7 +73,7 @@ function open(file, env) {
 // ---------- the referee ----------
 
 function referee(home) {
-  const app = open(path.join(ROOT, "referee", "server.js"), { HOME: home, USERPROFILE: home });
+  const app = open(path.join(ROOT, "server.js"), { HOME: home, USERPROFILE: home });
   return { ...app, referee: (args) => app.call("referee", args) };
 }
 const records = (home) => JSON.parse(fs.readFileSync(path.join(home, ".llm-games-records.json"), "utf8"));
@@ -144,27 +156,34 @@ test("referee: dice stay in range, and a broken line doesn't stop the program", 
 
 // ---------- the sound ----------
 
-// A copy of the sound program with one made-up game and a pretend player in front of the real one.
-function stage({ quietAfter, broken } = {}) {
+// A copy of the program with one made-up game and a pretend player in front of the real one.
+// player: false leaves the computer without one. brokenCards gives the referee a file that it can't read.
+function stage({ quietAfter, broken, home, player = true, brokenCards } = {}) {
   const dir = folder();
-  for (const sub of ["sound/demo", "skills/demo", "bin", "home"]) fs.mkdirSync(path.join(dir, sub), { recursive: true });
-  let program = fs.readFileSync(path.join(ROOT, "sound", "server.js"), "utf8");
+  for (const sub of ["sound/demo", "referee", "bin", "home"]) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, "server.js"), path.join(dir, "server.js"));
+  fs.copyFileSync(path.join(ROOT, "referee", "referee.js"), path.join(dir, "referee", "referee.js"));
+  if (brokenCards) fs.writeFileSync(path.join(dir, "referee", "demo.json"), "{ not json");
+  let program = fs.readFileSync(path.join(ROOT, "sound", "sound.js"), "utf8");
   if (quietAfter) {
     const line = "const QUIET_AFTER = 15 * 60 * 1000;";
-    assert.ok(program.includes(line), "the test no longer finds QUIET_AFTER in sound/server.js");
+    assert.ok(program.includes(line), "the test no longer finds QUIET_AFTER in sound/sound.js");
     program = program.replace(line, `const QUIET_AFTER = ${quietAfter};`);
   }
-  fs.writeFileSync(path.join(dir, "sound", "server.js"), program);
+  fs.writeFileSync(path.join(dir, "sound", "sound.js"), program);
   fs.writeFileSync(path.join(dir, "sound", "demo", "sounds.json"), JSON.stringify({ music: { loop: true }, hit: { pause: 1 }, ping: {}, win: { end: true } }));
-  fs.writeFileSync(path.join(dir, "skills", "demo", "SKILL.md"), "---\nname: demo\nmetadata:\n  title: Demo\n---\n\n## Sound\n\n- `hit`: a hit.\n- `ping`: a ping.\n- `win`: the end.\n");
   const log = path.join(dir, "played.txt");
   fs.writeFileSync(log, "");
-  fs.writeFileSync(path.join(dir, "bin", "ffplay"),
-    "#!/bin/sh\nfor last; do :; done\nname=$(basename \"$last\" .mp3)\n" +
-    (broken ? "exit 1\n" : "echo \"$name\" >> \"$PLAYED\"\nif [ \"$name\" = music ]; then exec sleep 30; fi\nexec sleep 0.2\n"), { mode: 0o755 });
-  const home = path.join(dir, "home");
-  const app = open(path.join(dir, "sound", "server.js"), { HOME: home, USERPROFILE: home, PLAYED: log, PULSE_SERVER: "test", PATH: path.join(dir, "bin") + path.delimiter + process.env.PATH });
-  return { ...app, sound: (sound, more) => app.call("play_sound", { game: "demo", sound, ...more }), played: () => fs.readFileSync(log, "utf8").split("\n").filter(Boolean) };
+  if (player) {
+    fs.writeFileSync(path.join(dir, "bin", "ffplay"),
+      "#!/bin/sh\nfor last; do :; done\nname=$(basename \"$last\" .mp3)\n" +
+      (broken ? "exit 1\n" : "echo \"$name\" >> \"$PLAYED\"\nif [ \"$name\" = music ]; then exec sleep 30; fi\nexec sleep 0.2\n"), { mode: 0o755 });
+  }
+  home ??= path.join(dir, "home");
+  const bin = path.join(dir, "bin");
+  const env = { HOME: home, USERPROFILE: home, PLAYED: log, PULSE_SERVER: "test", PATH: player ? bin + path.delimiter + process.env.PATH : bin };
+  const app = open(path.join(dir, "server.js"), env, { complaints: brokenCards });
+  return { ...app, home, env, sound: (sound, more) => app.call("play_sound", { game: "demo", sound, ...more }), played: () => fs.readFileSync(log, "utf8").split("\n").filter(Boolean) };
 }
 
 test("sound: the music returns after a pause, also when another sound plays inside it", { skip: !LINUX }, async () => {
@@ -230,4 +249,60 @@ test("sound: unknown sounds are refused, and a broken line doesn't stop the prog
   await pause(200);
   assert.deepStrictEqual(app.played(), ["ping"]);
   await app.close();
+});
+
+// ---------- the program ----------
+
+test("program: one program offers both tools, and says that both change things", { skip: !LINUX }, async () => {
+  const app = stage();
+  const started = await app.ask("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
+  assert.strictEqual(started.result.serverInfo.name, "llm-games");
+  const tools = await app.tools();
+  assert.deepStrictEqual(tools.map((tool) => tool.name), ["referee", "play_sound"]);
+  for (const tool of tools) { // the referee saves the record, and the sound is heard and saves the volume
+    assert.strictEqual(tool.annotations.readOnlyHint, false, tool.name + " is not read-only");
+    assert.strictEqual(tool.annotations.destructiveHint, false);
+    assert.strictEqual(tool.annotations.openWorldHint, false);
+  }
+  assert.match((await app.call("referee", { action: "roll" })).text, /^[1-6]$/);
+  assert.strictEqual((await app.sound("ping")).text, "Playing.");
+  await app.close();
+});
+
+test("sound: a new volume is saved for the next game", { skip: !LINUX }, async () => {
+  const first = stage();
+  await first.sound("music", { volume: 40 });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(first.home, ".llm-games.json"), "utf8")), { volume: 40 });
+  await first.close();
+
+  const next = stage({ home: first.home });
+  const sound = (await next.tools()).find((tool) => tool.name === "play_sound");
+  assert.match(sound.inputSchema.properties.volume.description, /The normal volume is 40\./);
+  await next.close();
+});
+
+test("sound: the tool's description is the same for one game and for many", { skip: !LINUX }, async () => {
+  const one = stage(); // the made-up game
+  const many = open(path.join(ROOT, "server.js"), { ...one.env, HOME: folder() }); // the real games
+  const [small, large] = await Promise.all([one, many].map(async (app) => (await app.tools()).find((tool) => tool.name === "play_sound")));
+  assert.ok(large.inputSchema.properties.game.enum.length > small.inputSchema.properties.game.enum.length);
+  assert.strictEqual(large.description, small.description); // the moments of each game are in its own rules
+  await one.close();
+  await many.close();
+});
+
+test("program: without a player, only the referee is offered", { skip: !LINUX }, async () => {
+  const app = stage({ player: false });
+  assert.deepStrictEqual((await app.tools()).map((tool) => tool.name), ["referee"]);
+  assert.ok((await app.ask("tools/call", { name: "play_sound", arguments: { game: "demo", sound: "ping" } })).error);
+  assert.match((await app.call("referee", { action: "roll" })).text, /^[1-6]$/);
+  await app.close();
+});
+
+test("program: a tool that can't start doesn't take the other with it", { skip: !LINUX }, async () => {
+  const app = stage({ brokenCards: true });
+  assert.deepStrictEqual((await app.tools()).map((tool) => tool.name), ["play_sound"]);
+  assert.strictEqual((await app.sound("ping")).text, "Playing.");
+  await app.close();
+  assert.match(app.complaints(), /referee\.js didn't start/);
 });

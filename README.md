@@ -95,12 +95,13 @@ There are two layers. `core/` is the console: the rules that every game shares. 
 ```
 core/             the bar, the commands and the rules for the tools, written once
 skills/           the games, the menu and create-game
-referee/          the cards of each game, and the small program that deals them and keeps the record
-sound/            music and effects, and the small program that plays them
+server.js         the small program on the player's computer that gives the AI its two tools
+referee/          the cards of each game, and the tool that deals them and keeps the record
+sound/            music and effects, and the tool that plays them
 plugins/          what Claude and Codex install, written by tools/build.py
 downloads/        ready-made files to upload, written by tools/build.py
 tools/            the build script, the version and the text of the ChatGPT skill
-tests/            checks of the two small programs: node --test tests/servers.test.js
+tests/            checks of that program and its tools: node --test tests/server.test.js
 .claude-plugin/   tells Claude where the plugin is
 .agents/          tells Codex where the plugin is
 docs/             the website and the install guides

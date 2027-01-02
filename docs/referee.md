@@ -22,7 +22,7 @@ It needs [Node.js](https://nodejs.org) on the computer, like [the sound](sound.m
 
 Emoji Duel's titles are hidden from you, but not locked away: someone who opens the details of the tool and decodes them can read them.
 
-It works offline. The program is [one short file](../referee/server.js). It saves your wins, best scores and used cards in a small file called `.llm-games-records.json` in your home folder. Delete that file to start from zero.
+It works offline. The tool is [one short file](../referee/referee.js), and it runs in the same [small program](../server.js) as the sound. It saves your wins, best scores and used cards in a small file called `.llm-games-records.json` in your home folder. Delete that file to start from zero.
 
 ## Use it in your game
 

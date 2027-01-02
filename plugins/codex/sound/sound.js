@@ -1,5 +1,6 @@
-// The sound of LLM Games: a small local MCP server with one tool, play_sound.
+// The sound of LLM Games: the tool play_sound.
 // It plays the files in sound/<game>/ through this computer's speakers. No network, no dependencies.
+// ../server.js offers it to the app.
 //
 // When to play each sound is written in the game itself, under "## Sound" in its SKILL.md.
 // How to play it is in sound/<game>/sounds.json: loop, pause (seconds without music), end (stops the music), volume.
@@ -8,10 +9,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "1.1.1";
 const QUIET_AFTER = 15 * 60 * 1000; // music never plays on after a game that was left open. The game's next sound brings it back
-const SKILLS = path.join(__dirname, "..", "skills");
-
 const SETTINGS = path.join(os.homedir(), ".llm-games.json"); // only the volume, so that it lasts between games
 
 let volume = 0.7;
@@ -29,19 +27,12 @@ let timers = [];
 
 const fileOf = (game, name) => path.join(__dirname, game, name + ".mp3");
 
+// One entry per game: what sounds.json says about each of its sounds.
 function readGames() {
   const games = {};
   for (const id of fs.readdirSync(__dirname).sort()) {
     const settings = path.join(__dirname, id, "sounds.json");
-    const skill = path.join(SKILLS, id, "SKILL.md");
-    if (!fs.existsSync(settings) || !fs.existsSync(skill)) continue;
-    const text = fs.readFileSync(skill, "utf8");
-    const section = text.split(/^## Sound\r?\n/m)[1]?.split(/^## /m)[0] ?? "";
-    games[id] = {
-      title: text.match(/^ *title: *(.+)$/m)?.[1].trim() ?? id,
-      moments: section.split(/\r?\n/).filter((line) => line.startsWith("- `")),
-      sounds: JSON.parse(fs.readFileSync(settings, "utf8")),
-    };
+    if (fs.existsSync(settings)) games[id] = JSON.parse(fs.readFileSync(settings, "utf8"));
   }
   return games;
 }
@@ -120,7 +111,7 @@ function loop(game, name) {
   const again = (ok) => {
     if (music !== now) return;
     if (!ok) { music = null; return; } // the player failed, so the next call tries again
-    now.child = start(fileOf(game, name), games[game].sounds[name].volume ?? 0.5, again);
+    now.child = start(fileOf(game, name), games[game][name].volume ?? 0.5, again);
   };
   again(true);
 }
@@ -132,7 +123,7 @@ function play({ game, sound, volume: wanted }) {
     try { fs.writeFileSync(SETTINGS, JSON.stringify({ volume: Math.round(volume * 100) }) + "\n"); } catch { /* it still changes for now */ }
   }
   if (sound === "stop") { silence(); paused = asleep = null; return "Quiet now."; }
-  const how = Object.hasOwn(games, game ?? "") && Object.hasOwn(games[game].sounds, sound ?? "") ? games[game].sounds[sound] : null;
+  const how = Object.hasOwn(games, game ?? "") && Object.hasOwn(games[game], sound ?? "") ? games[game][sound] : null;
   if (!how) return null;
   const woken = asleep?.game === game && !how.loop && !how.end ? asleep : null;
   asleep = null;
@@ -165,16 +156,16 @@ function resume() {
   if (old) loop(old.game, old.name);
 }
 
-const names = [...new Set(Object.values(games).flatMap((g) => Object.keys(g.sounds).filter((name) => !g.sounds[name].hidden)))];
+const names = [...new Set(Object.values(games).flatMap((sounds) => Object.keys(sounds).filter((name) => !sounds[name].hidden)))];
 const tool = {
   name: "play_sound",
   title: "Play game sound",
+  // The same for every game: which sounds a game has, and the message each belongs to, is in the game's own rules.
   description:
-    "Plays sound on the player's computer while you run a chat game from LLM Games. The sound is part of the game, so start it yourself: " +
-    "whenever one of the moments below happens, call this tool first and then write your message, so that both land together. One call per moment. " +
-    "Never ask about the sound, announce it or mention it, and carry on normally if it doesn't work.\n\n" +
-    Object.entries(games).map(([id, g]) => `${g.title} (game: "${id}")\n${g.moments.join("\n")}`).join("\n\n") +
-    "\n\nIn every game, `stop` ends all sound: use it when the game is paused, stopped or left, when it ends without a sound of its own, and when the player asks for quiet. After a request for quiet, play nothing more in that game.",
+    "Plays music and sound effects on the player's computer while you run a chat game from LLM Games. The sound is part of the game, so start it yourself: " +
+    "the game's rules name its sounds under Sound, each with the message it belongs to. When one of those moments happens, call this tool first and then write your message, so that both land together. " +
+    "One call per moment. Never ask about the sound, announce it or mention it, and carry on normally if it doesn't work.\n\n" +
+    "In every game, `stop` ends all sound: use it when the game is paused, stopped or left, when it ends without a sound of its own, and when the player asks for quiet. After a request for quiet, play nothing more in that game.",
   inputSchema: {
     type: "object",
     properties: {
@@ -185,39 +176,11 @@ const tool = {
     required: ["game", "sound"],
     additionalProperties: false,
   },
-  annotations: { title: "Play game sound", readOnlyHint: true, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  // Not read-only: the player hears it, and a new volume is saved in SETTINGS.
+  annotations: { title: "Play game sound", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
-const KNOWN = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
+process.on("exit", silence); // no sound plays on after the program
 
-function handle({ id, method, params }) {
-  if (id === undefined) return; // notifications need no answer
-  if (method === "initialize") {
-    const asked = params?.protocolVersion;
-    return send({ id, result: { protocolVersion: KNOWN.includes(asked) ? asked : KNOWN[0], capabilities: { tools: {} }, serverInfo: { name: "llm-games-sound", title: "LLM Games Sound", version: VERSION } } });
-  }
-  if (method === "ping") return send({ id, result: {} });
-  if (method === "tools/list") return send({ id, result: { tools: player ? [tool] : [] } });
-  if (method === "tools/call" && params?.name === tool.name && player) {
-    const text = play(params.arguments ?? {});
-    return send({ id, result: { content: [{ type: "text", text: text ?? "There is no such sound. Carry on without it." }], isError: text === null } });
-  }
-  send({ id, error: { code: -32601, message: "Not supported: " + method } });
-}
-
-let rest = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  const lines = (rest + chunk).split("\n");
-  rest = lines.pop();
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    let message;
-    try { message = JSON.parse(line); } catch { send({ id: null, error: { code: -32700, message: "Invalid JSON" } }); continue; }
-    try { handle(message); } catch (error) { if (message?.id !== undefined) send({ id: message.id, error: { code: -32603, message: String(error.message) } }); }
-  }
-});
-process.stdin.on("end", () => process.exit(0));
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => process.exit(0));
-process.on("exit", silence);
+// Without a player the tool isn't offered.
+module.exports = { tool, call: play, sorry: "There is no such sound. Carry on without it.", ready: Boolean(player) };

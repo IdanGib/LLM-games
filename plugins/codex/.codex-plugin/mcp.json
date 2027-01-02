@@ -1,16 +1,9 @@
 {
   "mcpServers": {
-    "referee": {
+    "llm-games": {
       "command": "node",
       "args": [
-        "referee/server.js"
-      ],
-      "cwd": "."
-    },
-    "sound": {
-      "command": "node",
-      "args": [
-        "sound/server.js"
+        "server.js"
       ],
       "cwd": "."
     }

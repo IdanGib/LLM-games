@@ -18,6 +18,7 @@ CORE = ROOT / "core"  # layer 1: the rules that every game shares
 SKILLS = ROOT / "skills"  # layer 2: the games, plus the menu and create-game
 SOUND = ROOT / "sound"
 REFEREE = ROOT / "referee"
+SERVER = ROOT / "server.js"  # the one program that offers the referee and the sound to the app
 DOWNLOADS = ROOT / "downloads"
 PLUGINS = ROOT / "plugins"
 NOT_GAMES = ("games", "create-game")  # the menu, and the skill that helps people write games
@@ -119,7 +120,7 @@ def check_sound(games):
                 problems.append("%s: pause is a number of seconds, 60 at most" % name)
             if "volume" in how and not (type(how["volume"]) in (int, float) and 0 <= how["volume"] <= 1):
                 problems.append("%s: volume is from 0 to 1" % name)
-        # These lines also go into the description of the play_sound tool, which the AI reads in every chat.
+        # One short line per sound, so that there is no doubt which message it belongs to.
         problems += ["the Sound line for `%s` is longer than 160 characters" % name for name, rest in lines if len(rest) > 160]
         problems += ["%s isn't in sounds.json" % f.name for f in sorted(folder.glob("*.mp3")) if f.stem not in settings]
         problems += ["%s is larger than 1.5 MB" % f.name for f in sorted(folder.glob("*.mp3")) if f.stat().st_size > 1500000]
@@ -171,13 +172,13 @@ def plugin(app, games):
     """All games, the commands, the referee and the sound for one app. Each app has a folder of its own, so none reads another's settings."""
     manifest = json.loads((ROOT / "tools" / "plugin.json").read_text(encoding="utf-8"))
     if app == "claude":
-        files = {".claude-plugin/plugin.json": as_json(manifest),
-                 ".mcp.json": as_json({"mcpServers": {name: {"command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/%s/server.js" % name]} for name in ("referee", "sound")}})}
+        server = {"command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/" + SERVER.name]}
+        files = {".claude-plugin/plugin.json": as_json(manifest), ".mcp.json": as_json({"mcpServers": {manifest["name"]: server}})}
     else:
+        server = {"command": "node", "args": [SERVER.name], "cwd": "."}
         manifest.update(skills="./skills/", mcpServers="./.codex-plugin/mcp.json")
-        files = {".codex-plugin/plugin.json": as_json(manifest),
-                 ".codex-plugin/mcp.json": as_json({"mcpServers": {name: {"command": "node", "args": [name + "/server.js"], "cwd": "."} for name in ("referee", "sound")}})}
-    paths = [ROOT / "LICENSE", ROOT / "tools" / "plugin-readme.md"]
+        files = {".codex-plugin/plugin.json": as_json(manifest), ".codex-plugin/mcp.json": as_json({"mcpServers": {manifest["name"]: server}})}
+    paths = [ROOT / "LICENSE", ROOT / "tools" / "plugin-readme.md", SERVER]
     paths += [p for top in (SKILLS, REFEREE, SOUND) for p in sorted(top.rglob("*")) if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
     files.update((p.relative_to(ROOT).as_posix(), p.read_bytes()) for p in paths)
     files["README.md"] = files.pop("tools/plugin-readme.md")
