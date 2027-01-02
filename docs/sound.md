@@ -13,11 +13,11 @@ The games have music and sound effects. They play by themselves when the game ca
 
 The sound needs [Node.js](https://nodejs.org) on the computer. If you hear nothing, install it and restart the app. On Linux it also needs `ffplay` or `mpv`.
 
-The first time, the app may ask whether the game can use `play_sound`. Choose to always allow it, and it won't ask in the middle of a game.
+The first time, the app may ask whether the game can use `play_sound`, because it plays sound on your computer and saves the volume there. Choose to always allow it, and it won't ask in the middle of a game.
 
 During a game you can say "quieter", "louder" or "no sound". The volume is remembered for next time, in a small file called `.llm-games.json` in your home folder. The music also stops when you pause, and after 15 minutes without a move. It comes back with the game's next sound.
 
-It works offline. The program is [one short file](../sound/server.js) that plays the files in this repo. Apart from the volume, it saves nothing.
+It works offline. The tool is [one short file](../sound/sound.js) that plays the files in this repo. Apart from the volume, it saves nothing. It runs in the same [small program](../server.js) as [the referee](referee.md).
 
 ## Add sound to your game
 

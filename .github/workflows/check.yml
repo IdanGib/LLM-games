@@ -1,5 +1,5 @@
 # What players install is plugins/ and downloads/, which tools/build.py writes.
-# This makes sure that they were made from the files in this repo and that the two small programs work.
+# This makes sure that they were made from the files in this repo and that the small program with the two tools works.
 name: Check
 
 on:
@@ -18,4 +18,4 @@ jobs:
       - name: The games are valid, and plugins/ and downloads/ are up to date
         run: python3 tools/build.py --check
       - name: The referee and the sound work
-        run: node --test tests/servers.test.js
+        run: node --test tests/server.test.js

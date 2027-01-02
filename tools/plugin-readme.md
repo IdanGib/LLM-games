@@ -18,6 +18,6 @@ On a computer, the games also play their own music and effects. They start by th
 
 ## Data
 
-The games are instructions for the AI and send nothing anywhere. Two small programs run on your computer: one plays the sound, the other deals the cards and keeps the record. They use no network. The volume is saved in `.llm-games.json` and the record in `.llm-games-records.json`, both in your home folder.
+The games are instructions for the AI and send nothing anywhere. One small program runs on your computer. It plays the sound, deals the cards and keeps the record, and it uses no network. The volume is saved in `.llm-games.json` and the record in `.llm-games-records.json`, both in your home folder.
 
 This folder is made by `tools/build.py` in https://github.com/IdanGib/LLM-games. Change the games there.

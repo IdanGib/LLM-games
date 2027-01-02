@@ -1,6 +1,6 @@
-// The referee of LLM Games: a small local MCP server with one tool, referee.
+// The referee of LLM Games: the tool referee.
 // It does what an AI can't do by itself: deal random cards, roll fair dice and remember the record after the chat ends.
-// No network, no dependencies.
+// No network, no dependencies. ../server.js offers it to the app.
 //
 // referee/<game>.json holds the cards of a game. When to call the tool is written in the game itself, under "## Referee".
 const { randomInt } = require("node:crypto");
@@ -8,7 +8,6 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "1.0.1";
 const RECORDS = path.join(os.homedir(), ".llm-games-records.json"); // wins, best scores and the cards already used
 
 const games = {};
@@ -134,34 +133,4 @@ const tool = {
   annotations: { title: "Game referee", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
-const KNOWN = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
-
-function handle({ id, method, params }) {
-  if (id === undefined) return; // notifications need no answer
-  if (method === "initialize") {
-    const asked = params?.protocolVersion;
-    return send({ id, result: { protocolVersion: KNOWN.includes(asked) ? asked : KNOWN[0], capabilities: { tools: {} }, serverInfo: { name: "llm-games-referee", title: "LLM Games Referee", version: VERSION } } });
-  }
-  if (method === "ping") return send({ id, result: {} });
-  if (method === "tools/list") return send({ id, result: { tools: [tool] } });
-  if (method === "tools/call" && params?.name === tool.name) {
-    const text = call(params.arguments ?? {});
-    return send({ id, result: { content: [{ type: "text", text: text ?? "The referee can't do that. Carry on without it." }], isError: text === null } });
-  }
-  send({ id, error: { code: -32601, message: "Not supported: " + method } });
-}
-
-let rest = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk) => {
-  const lines = (rest + chunk).split("\n");
-  rest = lines.pop();
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    let message;
-    try { message = JSON.parse(line); } catch { send({ id: null, error: { code: -32700, message: "Invalid JSON" } }); continue; }
-    try { handle(message); } catch (error) { if (message?.id !== undefined) send({ id: message.id, error: { code: -32603, message: String(error.message) } }); }
-  }
-});
-process.stdin.on("end", () => process.exit(0));
+module.exports = { tool, call, sorry: "The referee can't do that. Carry on without it." };

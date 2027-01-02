@@ -113,7 +113,7 @@ section[id] { scroll-margin-top: var(--space-4); }
 .hero .buttons { margin-top: var(--space-5); }
 .buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 
-/* The GIF has its own empty margin, so it reaches a little past its column. */
+/* The animation has its own empty margin, so it reaches a little past its column. */
 .demo img { display: block; box-sizing: border-box; width: 100%; max-width: 480px; height: auto; margin-inline: auto; border: var(--stroke-sticker) solid var(--outline); border-radius: var(--radius-sticker); outline: var(--stroke-edge) solid var(--sticker-edge); }
 
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 40px; }
